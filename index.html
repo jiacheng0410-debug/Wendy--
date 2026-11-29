@@ -595,6 +595,9 @@
             </div>
           </div>
 
+          <!-- 該月份帳本之現金與各卡片支出比例條狀圖 -->
+          <div id="bookPaymentBreakdown" class="pt-2.5 border-t border-[#E6DDD0] space-y-2"></div>
+
           <!-- 可展開的各月年度總覽小卡 -->
           <div id="annualSummaryPanel" class="hidden pt-2 border-t border-[#E6DDD0]">
             <div class="text-[11px] font-bold text-[#8C7D70] mb-1.5">📅 各月份帳本快速切換</div>
@@ -1541,6 +1544,11 @@
       return d;
     }
 
+    // 取得每筆紀錄實際計入收支、結構比例與預設月份帳本的基準日期（順延下期則直接計入下個月）
+    function getEffectiveRecordDate(rec) {
+      return rec.deferNextCycle ? getEffectiveCardDate(rec) : parseLocalDate(rec.date);
+    }
+
     function loadRecords() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1592,8 +1600,16 @@
       const y = dateObj.getFullYear();
       const m = dateObj.getMonth();
       const d = dateObj.getDate();
-      const target = d >= 5 ? new Date(y, m, 1) : new Date(y, m - 1, 1);
-      return formatBookKey(target.getFullYear(), target.getMonth());
+      if (d >= 5) {
+        return formatBookKey(y, m);
+      } else {
+        const prev = new Date(y, m - 1, 1);
+        return formatBookKey(prev.getFullYear(), prev.getMonth());
+      }
+    }
+
+    function getDefaultBookKeyForRecord(rec) {
+      return getDefaultBookKeyForDate(getEffectiveRecordDate(rec));
     }
 
     function getBillingCycles(offset = 0) {
@@ -1732,7 +1748,7 @@
       records.forEach(r => {
         const amt = Number(r.amount) || 0;
         const rType = r.type || 'expense';
-        const d = parseLocalDate(r.date);
+        const d = getEffectiveRecordDate(r);
         if (rType === 'expense' && r.date === todayStr) {
           todaySpent += amt;
         }
@@ -1859,7 +1875,7 @@
       records.forEach(r => {
         const amt = Number(r.amount) || 0;
         const rType = r.type || 'expense';
-        const d = parseLocalDate(r.date);
+        const d = getEffectiveRecordDate(r);
         const cardDate = getEffectiveCardDate(r);
 
         if (d >= cycles.mainStart && d <= cycles.mainEnd) {
@@ -1983,7 +1999,7 @@
 
       records.forEach(r => {
         if (r.settledBook) keySet.add(r.settledBook);
-        keySet.add(getDefaultBookKeyForDate(parseLocalDate(r.date)));
+        keySet.add(getDefaultBookKeyForRecord(r));
       });
 
       return Array.from(keySet).sort((a, b) => b.localeCompare(a));
@@ -2118,7 +2134,7 @@
         records.forEach(r => {
           const belongs = r.settledBook
             ? r.settledBook === k
-            : getDefaultBookKeyForDate(parseLocalDate(r.date)) === k;
+            : getDefaultBookKeyForRecord(r) === k;
           if (!belongs) return;
           const amt = Number(r.amount) || 0;
           if ((r.type || 'expense') === 'income') inc += amt;
@@ -2207,16 +2223,17 @@
     }
 
     function renderLedger() {
-      const bookKey = document.getElementById('ledgerBookMonthSelect').value;
+      const bookKey = document.getElementById('ledgerBookMonthSelect')?.value || getDefaultBookKeyForDate(new Date());
 
+      // 篩選出屬於該歸檔月份帳本的明細
       const bookRecords = records.filter(r => {
         if (bookKey === 'ALL') return true;
-        if (r.settledBook) {
-          return r.settledBook === bookKey;
-        }
-        return getDefaultBookKeyForDate(parseLocalDate(r.date)) === bookKey;
+        return r.settledBook
+          ? r.settledBook === bookKey
+          : getDefaultBookKeyForRecord(r) === bookKey;
       });
 
+      // 計算該歸檔月份帳本的收入、支出與結餘
       let bookIncome = 0;
       let bookExpense = 0;
       bookRecords.forEach(r => {
@@ -2224,13 +2241,78 @@
         if ((r.type || 'expense') === 'income') bookIncome += amt;
         else bookExpense += amt;
       });
-
       const bookNet = bookIncome - bookExpense;
-      document.getElementById('bookSummaryIncome').textContent = `+$${bookIncome.toLocaleString()}`;
-      document.getElementById('bookSummaryExpense').textContent = `-$${bookExpense.toLocaleString()}`;
-      const netEl = document.getElementById('bookSummaryNet');
-      netEl.textContent = `${bookNet >= 0 ? '' : '-'}$${Math.abs(bookNet).toLocaleString()}`;
-      netEl.className = `text-xs sm:text-sm font-mono font-bold ${bookNet >= 0 ? 'text-[#3B7A57]' : 'text-[#C85A32]'}`;
+
+      const bookIncEl = document.getElementById('bookSummaryIncome');
+      const bookExpEl = document.getElementById('bookSummaryExpense');
+      const bookNetEl = document.getElementById('bookSummaryNet');
+      if (bookIncEl) bookIncEl.textContent = `+$${bookIncome.toLocaleString()}`;
+      if (bookExpEl) bookExpEl.textContent = `-$${bookExpense.toLocaleString()}`;
+      if (bookNetEl) {
+        bookNetEl.textContent = `${bookNet >= 0 ? '' : '-'}$${Math.abs(bookNet).toLocaleString()}`;
+        bookNetEl.className = `text-xs sm:text-sm font-mono font-bold ${bookNet >= 0 ? 'text-[#3B7A57]' : 'text-[#C85A32]'}`;
+      }
+
+      // 統計該月份帳本內各支付方式（現金、玉山卡、台新卡、薪資扣除、其他卡）支出金額與比例條狀圖
+      const breakdownEl = document.getElementById('bookPaymentBreakdown');
+      if (breakdownEl) {
+        const payTotals = { '現金': 0, '玉山卡': 0, '台新卡': 0, '薪資扣除': 0, '其他卡': 0 };
+        let totalPayExp = 0;
+        bookRecords.forEach(r => {
+          if ((r.type || 'expense') !== 'expense') return;
+          const p = r.payment || '現金';
+          const amt = Number(r.amount) || 0;
+          payTotals[p] = (payTotals[p] || 0) + amt;
+          totalPayExp += amt;
+        });
+
+        const channels = [
+          { key: '現金', label: '💵 現金', barCls: 'bg-[#DFB768]', textCls: 'text-[#8A6B2E]', alwaysShow: true },
+          { key: '玉山卡', label: '🌿 玉山卡', barCls: 'bg-[#8FA88B]', textCls: 'text-[#4A6147]', alwaysShow: true },
+          { key: '台新卡', label: '🍑 台新卡', barCls: 'bg-[#D98A6C]', textCls: 'text-[#9E5338]', alwaysShow: true },
+          { key: '薪資扣除', label: '💼 薪資扣除', barCls: 'bg-[#7BA69E]', textCls: 'text-[#3F6B63]', alwaysShow: false },
+          { key: '其他卡', label: '💳 其他卡', barCls: 'bg-[#829BB0]', textCls: 'text-[#526B80]', alwaysShow: false }
+        ].filter(c => c.alwaysShow || (payTotals[c.key] || 0) > 0);
+
+        const barSegmentsHtml = totalPayExp > 0
+          ? channels
+              .filter(c => (payTotals[c.key] || 0) > 0)
+              .map(c => {
+                const pct = ((payTotals[c.key] || 0) / totalPayExp) * 100;
+                return `<div class="h-full ${c.barCls} crayon-bar transition-all duration-300" style="width: ${pct}%" title="${c.label} $${(payTotals[c.key] || 0).toLocaleString()} (${Math.round(pct)}%)"></div>`;
+              })
+              .join('')
+          : '';
+
+        const legendHtml = channels.map(c => {
+          const val = payTotals[c.key] || 0;
+          const pct = totalPayExp > 0 ? Math.round((val / totalPayExp) * 100) : 0;
+          return `
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="flex items-center gap-1.5 ${c.textCls}">
+                <span class="w-2.5 h-2.5 rounded-full ${c.barCls} shrink-0"></span>
+                <span>${c.label}</span>
+              </span>
+              <span class="font-mono tabular-nums text-[#3E362E]">
+                $${val.toLocaleString()} <span class="text-[#8C7D70] font-normal">(${pct}%)</span>
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        breakdownEl.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] font-bold text-[#8C7D70]">
+            <span>💳 通路支出比例</span>
+            <span class="font-mono text-[#3E362E]">合計 $${totalPayExp.toLocaleString()}</span>
+          </div>
+          <div class="w-full h-3 bg-[#F5EFE6] rounded-full overflow-hidden border border-[#E6DDD0] flex">
+            ${barSegmentsHtml}
+          </div>
+          <div class="grid grid-cols-1 gap-1 pt-0.5">
+            ${legendHtml}
+          </div>
+        `;
+      }
 
       const selectEl = document.getElementById('ledgerBookMonthSelect');
       if (selectEl) {
@@ -2304,7 +2386,7 @@
           if (!searchAllHistory && activeSearchBook !== 'ALL') {
             const belongsToSearchBook = r.settledBook
               ? r.settledBook === activeSearchBook
-              : getDefaultBookKeyForDate(parseLocalDate(r.date)) === activeSearchBook;
+              : getDefaultBookKeyForRecord(r) === activeSearchBook;
             if (!belongsToSearchBook) return false;
           }
           if (periodFilter === 'SETTLED_ONLY' && !r.settledBook) return false;
@@ -2316,7 +2398,7 @@
         if (categoryFilter !== 'ALL' && r.category !== categoryFilter) return false;
 
         if (keyword) {
-          const bookLabel = formatRocBookName(r.settledBook || getDefaultBookKeyForDate(parseLocalDate(r.date)));
+          const bookLabel = formatRocBookName(r.settledBook || getDefaultBookKeyForRecord(r));
           const dogAlias = r.category === '包子' ? '黑貴賓 狗 毛孩' : '';
           const hay = `${r.note || ''} ${r.category} ${dogAlias} ${r.payment} ${r.date} ${bookLabel}`.toLowerCase();
           if (!hay.includes(keyword)) return false;
@@ -2460,7 +2542,7 @@
       const catList = rType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
       const catObj = catList.find(c => c.id === r.category) || { label: r.category, emoji: '✨', stickerBg: 'bg-[#FAF6F0] text-[#3E362E] border-[#E6DDD0]' };
       const isCard = rType === 'expense' && (r.payment === '玉山卡' || r.payment === '台新卡' || r.payment === '其他卡');
-      const bookName = formatRocBookName(r.settledBook || getDefaultBookKeyForDate(parseLocalDate(r.date)));
+      const bookName = formatRocBookName(r.settledBook || getDefaultBookKeyForRecord(r));
 
       let paymentBadgeClass = 'bg-[#FAF6F0] text-[#8C7D70] border-[#E6DDD0]';
       if (r.payment === '玉山卡') paymentBadgeClass = 'bg-[#F3F6F2] text-[#4A6147] border-[#D4DFD1]';
