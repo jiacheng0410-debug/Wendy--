@@ -1579,7 +1579,31 @@
     }
 
     function getDefaultBookKeyForRecord(rec) {
-      return getDefaultBookKeyForDate(getEffectiveRecordDate(rec));
+      const baseDate = getEffectiveRecordDate(rec);
+      const y = baseDate.getFullYear();
+      const m = baseDate.getMonth();
+      const d = baseDate.getDate();
+
+      // 玉山卡：29日～隔月28日結帳，29日起自動歸入下個月帳本
+      if (rec && rec.payment === '玉山卡') {
+        if (d >= 29) {
+          const next = new Date(y, m + 1, 1);
+          return formatBookKey(next.getFullYear(), next.getMonth());
+        }
+        return formatBookKey(y, m);
+      }
+
+      // 台新卡：8日～隔月7日結帳，8日起歸入當月帳本、7日以前歸入上個月帳本
+      if (rec && rec.payment === '台新卡') {
+        if (d >= 8) {
+          return formatBookKey(y, m);
+        }
+        const prev = new Date(y, m - 1, 1);
+        return formatBookKey(prev.getFullYear(), prev.getMonth());
+      }
+
+      // 現金、薪資扣除與其他：5日～隔月4日
+      return getDefaultBookKeyForDate(baseDate);
     }
 
     function getBillingCycles(offset = 0) {
