@@ -340,18 +340,18 @@
     </div>
 
     <!-- ======================================================
-         分頁 2：📊 帳單總覽 (5日~4日週期收支與各通路結帳週期頁)
+         分頁 2：📊 帳單總覽 (各通路結帳週期與結構比例頁)
     ====================================================== -->
     <div id="tab-overview" class="tab-page hidden space-y-5">
-      <!-- 1. 溫蒂 5日 ~ 4日 週期收支總覽卡 -->
+      <!-- 1. 各通路支出與一鍵結算帶入帳本 -->
       <section class="techo-card rounded-3xl p-5 sm:p-6">
-        <div class="washi-tape washi-mustard"></div>
+        <div class="washi-tape washi-matcha"></div>
 
         <div class="flex items-center justify-between gap-2 mb-3 pt-1">
           <div class="min-w-0">
             <h2 class="text-base font-bold text-[#3E362E] flex items-center gap-2">
-              <span>📒</span>
-              <span>本期收支結餘</span>
+              <span>📊</span>
+              <span>各通路支出與結算歸檔</span>
             </h2>
             <p class="text-[11px] font-mono text-[#8C7D70] mt-0.5 truncate" id="mainCycleRangeText">週期：11/05 ~ 12/04 (5日~4日)</p>
           </div>
@@ -371,37 +371,6 @@
               <i class="fa-solid fa-chevron-right text-[10px]"></i>
             </button>
           </div>
-        </div>
-
-        <!-- 三欄收支結餘手寫框 -->
-        <div class="grid grid-cols-3 gap-2.5 mt-3">
-          <div onclick="jumpToLedgerByType('income')" class="sticker-btn cursor-pointer rounded-2xl p-3 bg-[#F3F6F2] border border-[#D4DFD1] text-center">
-            <div class="text-[11px] font-bold text-[#4A6147]">💰 本期收入</div>
-            <div class="text-sm sm:text-base font-mono font-bold text-[#3B7A57] mt-1" id="statCycleIncome">+$0</div>
-          </div>
-
-          <div onclick="jumpToLedgerByType('expense')" class="sticker-btn cursor-pointer rounded-2xl p-3 bg-[#FAF1ED] border border-[#EBD5CC] text-center">
-            <div class="text-[11px] font-bold text-[#9E5338]">💸 本期支出</div>
-            <div class="text-sm sm:text-base font-mono font-bold text-[#C85A32] mt-1" id="statCycleExpense">-$0</div>
-          </div>
-
-          <div onclick="jumpToLedgerByType('ALL')" class="sticker-btn cursor-pointer rounded-2xl p-3 bg-[#FBF7EE] border border-[#EBE0C9] text-center">
-            <div class="text-[11px] font-bold text-[#8A6B2E]">✨ 本期結餘</div>
-            <div class="text-sm sm:text-base font-mono font-bold text-[#3E362E] mt-1" id="statCycleNet">$0</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. 各通路支出與一鍵結算帶入帳本 -->
-      <section class="techo-card rounded-3xl p-5 sm:p-6">
-        <div class="washi-tape washi-matcha"></div>
-
-        <div class="flex items-center justify-between mb-3 pt-1">
-          <h2 class="text-base font-bold text-[#3E362E] flex items-center gap-2">
-            <span>📊</span>
-            <span>各通路支出與結算歸檔</span>
-          </h2>
-          <span class="text-[11px] text-[#8C7D70] font-medium">一鍵結算帶入帳本</span>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -542,92 +511,140 @@
 
       <!-- 3. 支出 / 收入結構色鉛筆進度條 -->
       <section class="techo-card rounded-3xl p-5 sm:p-6">
-        <div class="washi-tape washi-tea"></div>
-
-        <div class="flex items-center justify-between mb-3 pt-1">
-          <h2 class="text-base font-bold text-[#3E362E] flex items-center gap-2">
-            <span>🖍️</span>
-            <span id="chartTitle">本期支出結構比例</span>
-          </h2>
-          <div class="inline-flex rounded-xl bg-[#F5EFE6] p-1 border border-[#E6DDD0] text-[11px] font-bold">
-            <button id="chartExpenseBtn" onclick="setChartMode('expense')" class="px-2 py-0.5 rounded-lg bg-[#FFFDF9] text-[#3E362E] shadow-2xs transition">支出</button>
-            <button id="chartIncomeBtn" onclick="setChartMode('income')" class="px-2 py-0.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition">收入</button>
+        <div class="washi-tape washi-terracotta"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pt-1">
+          <div class="min-w-0">
+            <h2 class="text-base font-bold text-[#3E362E] flex items-center gap-2">
+              <span>🖍️</span>
+              <span id="chartTitle">本期支出結構比例</span>
+            </h2>
+            <div class="flex flex-wrap items-center gap-2 mt-0.5">
+              <p class="text-[11px] font-mono text-[#8C7D70]" id="chartSubRangeText">範圍：本期 (5日~4日)</p>
+              <span class="text-[11px] font-mono font-bold text-[#C85A32] bg-[#FAF1ED] px-2 py-0.5 rounded-md border border-[#EBD5CC]" id="chartTotalAmountText">總支出 $0</span>
+            </div>
+          </div>
+          <div class="inline-flex rounded-xl bg-[#F5EFE6] p-1 border border-[#E6DDD0] text-[11px] font-bold shrink-0">
+            <button type="button" id="chartExpenseBtn" onclick="setChartMode('expense')" class="px-2 py-0.5 rounded-lg bg-[#FFFDF9] text-[#3E362E] shadow-2xs transition">支出</button>
+            <button type="button" id="chartIncomeBtn" onclick="setChartMode('income')" class="px-2 py-0.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition">收入</button>
           </div>
         </div>
 
-        <div id="categoryChartContainer" class="space-y-3.5"></div>
+        <!-- 當日 / 當週 / 當期 範圍切換器 -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-[#FAF6F0] rounded-xl border border-[#E6DDD0] mb-3.5 text-[11px] font-bold">
+          <button type="button" id="chartRangeDayBtn" onclick="setChartRangeMode('day')"
+            class="py-1.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition">
+            ☀️ 當日
+          </button>
+          <button type="button" id="chartRangeWeekBtn" onclick="setChartRangeMode('week')"
+            class="py-1.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition">
+            📅 當週
+          </button>
+          <button type="button" id="chartRangeCycleBtn" onclick="setChartRangeMode('cycle')"
+            class="py-1.5 rounded-lg bg-[#3E362E] text-[#FFFDF9] shadow-2xs transition">
+            📒 當期
+          </button>
+        </div>
+
+        <div id="categoryChartContainer" class="space-y-3"></div>
       </section>
     </div>
 
     <!-- ======================================================
-         分頁 3：📖 明細帳本 (民國年月份帳本與跨月/指定帳本關鍵字搜尋)
+         分頁 3：📖 明細帳本 (民國年月份帳本與分類結構比例進度條)
     ====================================================== -->
     <div id="tab-ledger" class="tab-page hidden space-y-4">
       <section class="techo-card rounded-3xl p-5 sm:p-6">
         <div class="washi-tape washi-mist"></div>
 
-        <div class="flex items-center justify-between mb-3.5 pt-1">
+        <div class="flex items-center justify-between mb-3 pt-1">
           <h2 class="text-base font-bold text-[#3E362E] flex items-center gap-2">
             <span>📖</span>
-            <span>溫蒂的月份帳本</span>
+            <span>明細帳本</span>
           </h2>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="toggleAnnualSummaryPanel()" id="toggleAnnualBtn"
-              class="sticker-btn text-[11px] font-bold bg-[#F5EFE6] hover:bg-[#EBE2D5] text-[#3E362E] border border-[#D8CEC0] px-2.5 py-1 rounded-xl transition flex items-center gap-1">
-              <span>📊</span><span>年度月帳總表</span>
+            <button type="button" onclick="toggleAnnualSummaryPanel()" class="text-xs font-bold text-[#8A6B2E] hover:text-[#3E362E] bg-[#FBF7EE] px-2.5 py-1 rounded-xl border border-[#DFB768]/80 transition">
+              📅 年度總覽
             </button>
-            <button onclick="resetLedgerFilters()" class="text-xs font-bold text-[#8C7D70] hover:text-[#D98A6C] transition">
-              <i class="fa-solid fa-rotate-left mr-1"></i>重設
+            <button type="button" onclick="resetLedgerFilters()" class="text-xs font-bold text-[#8C7D70] hover:text-[#D98A6C] transition">
+              <i class="fa-solid fa-rotate-left mr-1"></i>本月
             </button>
           </div>
         </div>
 
-        <!-- 📊 跨月年度帳本總表比較面板 -->
-        <div id="annualSummaryPanel" class="hidden mb-3.5 p-3.5 rounded-2xl bg-[#FFFDF9] border border-[#D8CEC0] shadow-2xs">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-[#3E362E] flex items-center gap-1.5">
-              <span>📊</span><span>跨月帳本收支總表比較（點擊月份切換）</span>
-            </span>
-            <button type="button" onclick="toggleAnnualSummaryPanel()" class="text-[11px] text-[#8C7D70] hover:text-[#3E362E]">收起</button>
+        <!-- 民國年月份帳本選擇器與收支摘要 -->
+        <div class="p-3.5 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD0] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-[#8C7D70] shrink-0">選擇歸檔月份：</label>
+            <select id="ledgerBookMonthSelect" onchange="renderLedger()"
+              class="flex-1 min-w-0 text-xs font-bold bg-[#FFFDF9] border border-[#DFB768] rounded-xl px-3 py-1.5 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
+            </select>
           </div>
-          <div id="annualSummaryList" class="divide-y divide-[#E6DDD0] text-xs"></div>
-        </div>
 
-        <!-- 民國年月份帳本選擇器 -->
-        <div class="mb-3 p-3.5 rounded-2xl bg-[#FBF7EE] border border-[#EBE0C9]">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <label for="ledgerBookMonthSelect" class="text-xs font-bold text-[#8A6B2E] flex items-center gap-1.5">
-              <span>📘</span><span>選擇歸檔月份帳本</span>
-            </label>
-            <span class="text-[10px] font-bold text-[#8C7D70]">含結算帶入與當期收支</span>
-          </div>
-          <select id="ledgerBookMonthSelect" onchange="renderLedger()"
-            class="w-full text-sm font-bold bg-[#FFFDF9] border border-[#DFB768] rounded-xl px-3 py-2.5 text-[#3E362E] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
-          </select>
-
-          <div class="grid grid-cols-3 gap-2 mt-2.5 pt-2.5 border-t border-[#EBE0C9] text-center">
+          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-[#E6DDD0] text-center">
             <div>
-              <div class="text-[10px] font-bold text-[#4A6147]">💰 帳本收入</div>
+              <div class="text-[10px] font-bold text-[#4A6147]">收入</div>
               <div class="text-xs sm:text-sm font-mono font-bold text-[#3B7A57]" id="bookSummaryIncome">+$0</div>
             </div>
             <div>
-              <div class="text-[10px] font-bold text-[#9E5338]">💸 帳本支出</div>
+              <div class="text-[10px] font-bold text-[#9E5338]">支出</div>
               <div class="text-xs sm:text-sm font-mono font-bold text-[#C85A32]" id="bookSummaryExpense">-$0</div>
             </div>
             <div>
-              <div class="text-[10px] font-bold text-[#8A6B2E]">✨ 帳本結餘</div>
+              <div class="text-[10px] font-bold text-[#8A6B2E]">結餘</div>
               <div class="text-xs sm:text-sm font-mono font-bold text-[#3E362E]" id="bookSummaryNet">$0</div>
             </div>
           </div>
+
+          <!-- 可展開的各月年度總覽小卡 -->
+          <div id="annualSummaryPanel" class="hidden pt-2 border-t border-[#E6DDD0]">
+            <div class="text-[11px] font-bold text-[#8C7D70] mb-1.5">📅 各月份帳本快速切換</div>
+            <div id="annualSummaryList" class="max-h-48 overflow-y-auto divide-y divide-[#E6DDD0]"></div>
+          </div>
         </div>
 
-        <!-- 進階細項篩選與歷史關鍵字搜尋區 -->
+        <!-- 中間：分類明細收入 & 支出結構比例進度條 -->
+        <div class="mt-3 px-3.5 py-2.5 rounded-xl bg-[#F5EFE6] border border-[#E6DDD0] flex items-center justify-between gap-2 text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 font-bold min-w-0">
+            <span class="text-[#3E362E]" id="ledgerFilteredCountText">本帳本：0 筆</span>
+            <div class="flex items-center gap-3 font-mono tabular-nums">
+              <span class="text-[#C85A32]" id="ledgerFilteredExpenseText">支出 -$0</span>
+              <span class="text-[#3B7A57]" id="ledgerFilteredIncomeText">收入 +$0</span>
+            </div>
+          </div>
+          <button type="button" id="toggleLedgerViewModeBtn" onclick="toggleLedgerFlatView()"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-[#FFFDF9] border border-[#D8CEC0] text-[11px] font-bold text-[#3E362E] hover:bg-[#FBF7EE] transition">
+            📋 <span id="toggleLedgerViewModeLabel">切換全部單筆</span>
+          </button>
+        </div>
+
+        <div id="ledgerList" class="mt-3 space-y-3.5"></div>
+      </section>
+    </div>
+
+    <!-- ======================================================
+         分頁 4：🔍 搜尋花費 (獨立歷史與指定帳本搜尋頁)
+    ====================================================== -->
+    <div id="tab-search" class="tab-page hidden space-y-4">
+      <section class="techo-card rounded-3xl p-5 sm:p-6">
+        <div class="washi-tape washi-mustard"></div>
+
+        <div class="flex items-center justify-between mb-3.5 pt-1">
+          <h2 class="text-base font-bold text-[#3E362E] flex items-center gap-2">
+            <span>🔍</span>
+            <span>搜尋歷史花費</span>
+          </h2>
+          <button type="button" onclick="resetSearchFilters()" class="text-xs font-bold text-[#8C7D70] hover:text-[#D98A6C] transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i>重設條件
+          </button>
+        </div>
+
+        <!-- 搜尋與進階篩選面板 -->
         <div class="space-y-2.5 bg-[#FAF6F0] p-3.5 rounded-2xl border border-[#E6DDD0]">
-          <!-- 🔎 歷史花費關鍵字搜尋框 -->
+          <!-- 🔎 關鍵字搜尋框 -->
           <div class="relative">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C7D70] text-xs"></i>
             <input type="text" id="ledgerSearchInput" oninput="handleLedgerSearchInput()"
-              placeholder="🔍 搜尋花費（輸入品項、備註、分類、包子、月份...）"
+              placeholder="🔍 輸入品項、備註、分類、包子、月份..."
               class="w-full pl-9 pr-16 py-2.5 bg-[#FFFDF9] border border-[#DFB768] rounded-xl text-xs font-bold text-[#3E362E] placeholder:text-[#A39588] placeholder:font-normal shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
             <button type="button" id="clearSearchBtn" onclick="clearLedgerSearch()"
               class="hidden absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#F5EFE6] hover:bg-[#EBE2D5] text-[10px] font-bold text-[#8C7D70] hover:text-[#3E362E] transition">
@@ -654,25 +671,15 @@
             </select>
           </div>
 
-          <!-- 🔎 搜尋結果統計提示條 -->
-          <div id="searchResultBanner" class="hidden p-3 rounded-xl bg-[#FFFDF9] border border-[#DFB768] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-              <span class="stamp-badge text-[10px] font-bold bg-[#FBF7EE] text-[#8A6B2E] border-[#DFB768]" id="searchScopeBadge">📚 所有帳本</span>
-              <span class="font-bold text-[#3E362E]" id="searchResultCountText">共 0 筆</span>
-              <span class="font-mono font-bold text-[#C85A32]" id="searchResultAmountText"></span>
-            </div>
-          </div>
-
+          <!-- 進階篩選列 1：收支類型 + 結算/週期狀態 -->
           <div class="grid grid-cols-2 gap-2">
-            <!-- 收支類型篩選 -->
-            <select id="ledgerTypeFilter" onchange="renderLedger()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
+            <select id="searchTypeFilter" onchange="renderSearchPage()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
               <option value="ALL">🔄 全部收支類型</option>
               <option value="expense">💸 僅看支出</option>
               <option value="income">💰 僅看收入</option>
             </select>
 
-            <!-- 結算/週期狀態篩選 -->
-            <select id="ledgerPeriodFilter" onchange="renderLedger()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
+            <select id="searchPeriodFilter" onchange="renderSearchPage()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
               <option value="ALL">📦 全部結算狀態</option>
               <option value="SETTLED_ONLY">✅ 已結算帶入</option>
               <option value="UNSETTLED_ONLY">⏳ 尚未結算</option>
@@ -683,9 +690,9 @@
             </select>
           </div>
 
+          <!-- 進階篩選列 2：分類 + 帳戶/卡片 -->
           <div class="grid grid-cols-2 gap-2">
-            <!-- 分類篩選 -->
-            <select id="ledgerCategoryFilter" onchange="renderLedger()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
+            <select id="searchCategoryFilter" onchange="renderSearchPage()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
               <option value="ALL">🏷️ 全部分類</option>
               <optgroup label="── 支出分類 ──">
                 <option value="伙食">🍱 伙食</option>
@@ -711,8 +718,7 @@
               </optgroup>
             </select>
 
-            <!-- 支付/入帳方式篩選 -->
-            <select id="ledgerPaymentFilter" onchange="renderLedger()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
+            <select id="searchPaymentFilter" onchange="renderSearchPage()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
               <option value="ALL">💳 全部帳戶/卡片</option>
               <option value="現金">💵 現金</option>
               <option value="薪資扣除">💼 薪資扣除</option>
@@ -723,91 +729,86 @@
           </div>
         </div>
 
-        <!-- 橫線手帳明細列表 -->
-        <div id="ledgerList" class="mt-4 divide-y divide-[#E6DDD0]"></div>
+        <!-- 搜尋結果統計摘要橫幅 -->
+        <div id="searchResultBanner" class="mt-3 p-3 rounded-2xl bg-[#FBF7EE] border border-[#DFB768] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            <span class="stamp-badge text-[10px] font-bold bg-[#FFFDF9] text-[#8A6B2E] border-[#DFB768]" id="searchScopeBadge">📚 所有帳本</span>
+            <span class="font-bold text-[#3E362E]" id="searchResultCountText">共 0 筆</span>
+          </div>
+          <div class="flex items-center gap-2 font-mono font-bold">
+            <span class="text-[#C85A32]" id="searchResultExpenseText">支出 -$0</span>
+            <span class="text-[#3B7A57]" id="searchResultIncomeText">收入 +$0</span>
+          </div>
+        </div>
+
+        <!-- 搜尋結果單筆明細列表 -->
+        <div id="searchResultList" class="mt-2 divide-y divide-[#E6DDD0]"></div>
       </section>
     </div>
 
     <!-- ======================================================
-         分頁 4：⚙️ 備份設定 (資料管理頁)
+         分頁 5：⚙️ 備份設定 (CSV 匯出/匯入、PWA 安裝與資料管理)
     ====================================================== -->
     <div id="tab-settings" class="tab-page hidden space-y-5">
       <section class="techo-card rounded-3xl p-5 sm:p-6">
-        <div class="washi-tape washi-terracotta"></div>
+        <div class="washi-tape washi-tea"></div>
 
-        <div class="pt-1 mb-4">
+        <div class="flex items-center justify-between mb-4 pt-1">
           <h2 class="text-base font-bold text-[#3E362E] flex items-center gap-2">
             <span>⚙️</span>
-            <span>帳本備份與管理</span>
+            <span>帳本備份與設定</span>
           </h2>
-          <p class="text-xs text-[#8C7D70] mt-1 leading-relaxed">
-            所有記帳資料皆安全儲存在本機瀏覽器中（無需網路或後端伺服器）。建議定期匯出 CSV 備份保存。
-          </p>
+          <span class="text-[11px] font-mono text-[#8C7D70] bg-[#FAF6F0] px-2.5 py-0.5 rounded-full border border-[#E6DDD0]">BACKUP & PWA</span>
         </div>
 
         <div class="space-y-3">
-          <!-- 1. 匯出 Excel 相容 CSV -->
+          <!-- CSV 匯出 -->
           <div class="p-4 rounded-2xl bg-[#F3F6F2] border border-[#D4DFD1] flex items-center justify-between gap-3">
             <div>
-              <div class="text-sm font-bold text-[#3E362E] flex items-center gap-1.5">
-                <span>📥</span>匯出 Excel 相容備份 (CSV)
-              </div>
-              <p class="text-[11px] text-[#6E8A6A] mt-0.5">含 UTF-8 BOM 編碼與第 9 欄歸檔帳本，開啟不亂碼</p>
+              <div class="text-sm font-bold text-[#3E362E]">📤 匯出 CSV 備份檔</div>
+              <div class="text-xs text-[#4A6147] mt-0.5">下載所有收支與歸檔帳本紀錄（支援 Excel 開啟）</div>
             </div>
-            <button onclick="exportToCSV()" class="sticker-btn shrink-0 px-4 py-2.5 bg-[#8FA88B] hover:bg-[#7B9477] text-white text-xs font-bold rounded-xl shadow-2xs">
+            <button type="button" onclick="exportToCSV()"
+              class="sticker-btn shrink-0 px-4 py-2.5 rounded-xl bg-[#8FA88B] hover:bg-[#7A9476] text-white text-xs font-bold shadow-2xs">
               立即匯出
             </button>
           </div>
 
-          <!-- 2. 從 CSV 匯入還原 -->
-          <div class="p-4 rounded-2xl bg-[#F2F5F8] border border-[#D6E0E8] flex items-center justify-between gap-3">
+          <!-- CSV 匯入 -->
+          <div class="p-4 rounded-2xl bg-[#FBF7EE] border border-[#EBE0C9] flex items-center justify-between gap-3">
             <div>
-              <div class="text-sm font-bold text-[#3E362E] flex items-center gap-1.5">
-                <span>📤</span>從 CSV 備份檔匯入還原
-              </div>
-              <p class="text-[11px] text-[#526B80] mt-0.5">自動還原歸檔帳本狀態並略過重複明細</p>
+              <div class="text-sm font-bold text-[#3E362E]">📥 匯入 CSV 還原紀錄</div>
+              <div class="text-xs text-[#8A6B2E] mt-0.5">從先前備份的溫蒂帳本 CSV 匯入（自動略過重複）</div>
             </div>
-            <label class="sticker-btn shrink-0 px-4 py-2.5 bg-[#829BB0] hover:bg-[#6E879C] text-white text-xs font-bold rounded-xl shadow-2xs cursor-pointer">
+            <label class="sticker-btn shrink-0 px-4 py-2.5 rounded-xl bg-[#DFB768] hover:bg-[#CFA655] text-[#3E362E] text-xs font-bold shadow-2xs cursor-pointer">
               選擇檔案
-              <input type="file" id="importFileInput" accept=".csv" class="hidden" onchange="handleFileImport(event)">
+              <input type="file" accept=".csv" onchange="handleFileImport(event)" class="hidden">
             </label>
           </div>
 
-          <!-- 3. 一鍵清空所有資料 -->
-          <div class="p-4 rounded-2xl bg-[#FAF1ED] border border-[#EBD5CC] flex items-center justify-between gap-3">
+          <!-- PWA 安裝為手機 / 桌面 App -->
+          <div class="p-4 rounded-2xl bg-[#F2F5F8] border border-[#D6E0E8] flex items-center justify-between gap-3">
             <div>
-              <div class="text-sm font-bold text-[#9E5338] flex items-center gap-1.5">
-                <span>🧹</span>清空所有帳本資料
-              </div>
-              <p class="text-[11px] text-[#B8684B] mt-0.5">將帳本歸零重新開始（清除後無法復原）</p>
+              <div class="text-sm font-bold text-[#3E362E]">📲 安裝為手機 / 桌面 App (PWA)</div>
+              <div class="text-xs text-[#526B80] mt-0.5" id="pwaStatusText">加入主畫面即可全螢幕獨立開啟與離線使用</div>
             </div>
-            <button onclick="confirmClearAllData()" class="sticker-btn shrink-0 px-4 py-2.5 bg-[#D98A6C] hover:bg-[#C7795B] text-white text-xs font-bold rounded-xl shadow-2xs">
-              全部清空
-            </button>
-          </div>
-
-          <!-- 4. PWA 安裝到桌面 / 主畫面 -->
-          <div class="p-4 rounded-2xl bg-[#FBF7EE] border border-[#EBE0C9] flex items-center justify-between gap-3">
-            <div>
-              <div class="text-sm font-bold text-[#3E362E] flex items-center gap-1.5">
-                <span>📲</span>安裝為手機 / 桌面 App (PWA)
-              </div>
-              <p class="text-[11px] text-[#8A6B2E] mt-0.5" id="pwaStatusText">支援全螢幕獨立視窗與離線記帳體驗</p>
-            </div>
-            <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()" class="sticker-btn shrink-0 px-4 py-2.5 bg-[#DFB768] hover:bg-[#CFA655] text-[#3E362E] text-xs font-bold rounded-xl shadow-2xs">
+            <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()"
+              class="sticker-btn shrink-0 px-4 py-2.5 rounded-xl bg-[#829BB0] hover:bg-[#6E879C] text-white text-xs font-bold shadow-2xs">
               安裝 App
             </button>
           </div>
-        </div>
 
-        <!-- 信用卡與記帳週期規則備忘小紙條 -->
-        <div class="mt-5 p-4 rounded-2xl bg-[#FAF6F0] stitch-border text-xs text-[#8C7D70] space-y-1.5">
-          <div class="font-bold text-[#3E362E] flex items-center gap-1.5">
-            <span>📌</span>溫蒂的帳務與結帳週期備忘
+          <!-- 清空所有資料 -->
+          <div class="p-4 rounded-2xl bg-[#FAF1ED] border border-[#EBD5CC] flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-[#9E5338]">🗑️ 清空全部帳本資料</div>
+              <div class="text-xs text-[#B8684B] mt-0.5">將所有紀錄歸零重置（操作前建議先匯出備份）</div>
+            </div>
+            <button type="button" onclick="confirmClearAllData()"
+              class="sticker-btn shrink-0 px-4 py-2.5 rounded-xl bg-[#D98A6C] hover:bg-[#C7795B] text-white text-xs font-bold shadow-2xs">
+              清空重置
+            </button>
           </div>
-          <p>• <strong>主要記帳週期（收支 / 現金 / 薪資扣除 / 其他卡）</strong>：每月 <span class="font-mono font-bold text-[#3E362E]">5 日</span> 起算至隔月 <span class="font-mono font-bold text-[#3E362E]">4 日</span>。</p>
-          <p>• <strong>玉山卡</strong>：每月 <span class="font-mono font-bold text-[#3E362E]">28 日</span> 起算至隔月 <span class="font-mono font-bold text-[#3E362E]">27 日</span> 結帳。</p>
-          <p>• <strong>台新卡</strong>：每月 <span class="font-mono font-bold text-[#3E362E]">8 日</span> 起算至隔月 <span class="font-mono font-bold text-[#3E362E]">7 日</span> 結帳。</p>
         </div>
       </section>
     </div>
@@ -815,28 +816,33 @@
   </main>
 
   <!-- ========================================================
-       底部固定日系手帳書籤分頁導覽列 (4 大分頁)
+       底部固定日系手帳書籤分頁導覽列 (5 大分頁)
   ======================================================== -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#E6DDD0] shadow-[0_-4px_16px_rgba(62,54,46,0.05)]">
-    <div class="max-w-[560px] mx-auto px-2 py-1.5 grid grid-cols-4 gap-1">
-      <button onclick="switchTab('record')" id="nav-record" class="tab-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-[#F5EFE6] text-[#3E362E] font-bold transition">
-        <span class="text-lg leading-none mb-1">✏️</span>
-        <span class="text-[11px]">記一筆</span>
+    <div class="max-w-[560px] mx-auto px-1.5 py-1.5 grid grid-cols-5 gap-1">
+      <button onclick="switchTab('record')" id="nav-record" class="tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-[#F5EFE6] text-[#3E362E] font-bold transition">
+        <span class="text-base sm:text-lg leading-none mb-1">✏️</span>
+        <span class="text-[10px] sm:text-[11px] whitespace-nowrap">記一筆</span>
       </button>
 
-      <button onclick="switchTab('overview')" id="nav-overview" class="tab-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition">
-        <span class="text-lg leading-none mb-1">📊</span>
-        <span class="text-[11px]">帳單總覽</span>
+      <button onclick="switchTab('overview')" id="nav-overview" class="tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition">
+        <span class="text-base sm:text-lg leading-none mb-1">📊</span>
+        <span class="text-[10px] sm:text-[11px] whitespace-nowrap">帳單總覽</span>
       </button>
 
-      <button onclick="switchTab('ledger')" id="nav-ledger" class="tab-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition">
-        <span class="text-lg leading-none mb-1">📖</span>
-        <span class="text-[11px]">明細帳本</span>
+      <button onclick="switchTab('ledger')" id="nav-ledger" class="tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition">
+        <span class="text-base sm:text-lg leading-none mb-1">📖</span>
+        <span class="text-[10px] sm:text-[11px] whitespace-nowrap">明細帳本</span>
       </button>
 
-      <button onclick="switchTab('settings')" id="nav-settings" class="tab-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition">
-        <span class="text-lg leading-none mb-1">⚙️</span>
-        <span class="text-[11px]">備份設定</span>
+      <button onclick="switchTab('search')" id="nav-search" class="tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition">
+        <span class="text-base sm:text-lg leading-none mb-1">🔍</span>
+        <span class="text-[10px] sm:text-[11px] whitespace-nowrap">搜尋花費</span>
+      </button>
+
+      <button onclick="switchTab('settings')" id="nav-settings" class="tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition">
+        <span class="text-base sm:text-lg leading-none mb-1">⚙️</span>
+        <span class="text-[10px] sm:text-[11px] whitespace-nowrap">備份設定</span>
       </button>
     </div>
   </nav>
@@ -1033,11 +1039,13 @@
     let editPayment = EXPENSE_PAYMENTS[0].id;
     let cycleOffset = 0;
     let chartMode = 'expense';
+    let chartRangeMode = 'cycle'; // 'day' | 'week' | 'cycle'
     let searchAllHistory = true;
     let searchTargetBookKey = '';
     let quickNotes = [...DEFAULT_QUICK_NOTES];
     let isEditingQuickNotes = false;
-
+    let ledgerFlatView = false;
+    let expandedLedgerGroups = new Set();
     // ==========================================
     // 2. 初始化與資料載入
     // ==========================================
@@ -1054,6 +1062,7 @@
       renderTopAndMiniSummary();
       renderOverview();
       renderLedger();
+      renderSearchPage();
     });
 
     // ==========================================
@@ -1481,12 +1490,12 @@
       if (deferEl) deferEl.checked = false;
 
       refreshAllViews();
-      showStampToast(entryType === 'income' ? `已入帳 +$${amtVal.toLocaleString()}` : `已蓋章 -$${amtVal.toLocaleString()}`, entryType);
+      showStampToast('', entryType, '很棒喔！');
     }
 
     function switchTab(tabName) {
       currentTab = tabName;
-      ['record', 'overview', 'ledger', 'settings'].forEach(t => {
+      ['record', 'overview', 'ledger', 'search', 'settings'].forEach(t => {
         const pageEl = document.getElementById(`tab-${t}`);
         const navEl = document.getElementById(`nav-${t}`);
         if (pageEl) {
@@ -1495,14 +1504,15 @@
         }
         if (navEl) {
           if (t === tabName) {
-            navEl.className = 'tab-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl bg-[#F5EFE6] text-[#3E362E] font-bold transition';
+            navEl.className = 'tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-[#F5EFE6] text-[#3E362E] font-bold transition';
           } else {
-            navEl.className = 'tab-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition';
+            navEl.className = 'tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition';
           }
         }
       });
       if (tabName === 'overview') renderOverview();
       if (tabName === 'ledger') renderLedger();
+      if (tabName === 'search') renderSearchPage();
     }
 
     function saveRecords() {
@@ -1707,6 +1717,7 @@
       renderTopAndMiniSummary();
       renderOverview();
       renderLedger();
+      renderSearchPage();
     }
 
     function renderTopAndMiniSummary() {
@@ -1749,7 +1760,6 @@
     function setCycleOffset(offset) {
       cycleOffset = offset;
       const statusBtn = document.getElementById('cycleStatusBtn');
-      const chartTitleEl = document.getElementById('chartTitle');
       let labelText = '本期';
       if (offset < 0) labelText = `上${Math.abs(offset)}期`;
       else if (offset > 0) labelText = `下${offset}期`;
@@ -1762,9 +1772,21 @@
           statusBtn.className = 'px-2.5 py-1 rounded-lg bg-[#DFB768] text-[#3E362E] shadow-2xs border border-[#C8A98E] transition whitespace-nowrap';
         }
       }
-      if (chartTitleEl) {
-        chartTitleEl.textContent = `${labelText}${chartMode === 'expense' ? '支出' : '收入'}結構比例`;
-      }
+      renderOverview();
+    }
+
+    function setChartRangeMode(rangeMode) {
+      chartRangeMode = rangeMode;
+      const dayBtn = document.getElementById('chartRangeDayBtn');
+      const weekBtn = document.getElementById('chartRangeWeekBtn');
+      const cycleBtn = document.getElementById('chartRangeCycleBtn');
+      const activeCls = 'py-1.5 rounded-lg bg-[#3E362E] text-[#FFFDF9] shadow-2xs transition';
+      const inactiveCls = 'py-1.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
+
+      if (dayBtn) dayBtn.className = rangeMode === 'day' ? activeCls : inactiveCls;
+      if (weekBtn) weekBtn.className = rangeMode === 'week' ? activeCls : inactiveCls;
+      if (cycleBtn) cycleBtn.className = rangeMode === 'cycle' ? activeCls : inactiveCls;
+
       renderOverview();
     }
 
@@ -1772,19 +1794,13 @@
       chartMode = mode;
       const expBtn = document.getElementById('chartExpenseBtn');
       const incBtn = document.getElementById('chartIncomeBtn');
-      const titleEl = document.getElementById('chartTitle');
-      let periodLabel = '本期';
-      if (cycleOffset < 0) periodLabel = `上${Math.abs(cycleOffset)}期`;
-      else if (cycleOffset > 0) periodLabel = `下${cycleOffset}期`;
 
       if (mode === 'expense') {
         expBtn.className = 'px-2 py-0.5 rounded-lg bg-[#FFFDF9] text-[#3E362E] shadow-2xs transition';
         incBtn.className = 'px-2 py-0.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
-        titleEl.textContent = `${periodLabel}支出結構比例`;
       } else {
         incBtn.className = 'px-2 py-0.5 rounded-lg bg-[#FFFDF9] text-[#3E362E] shadow-2xs transition';
         expBtn.className = 'px-2 py-0.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
-        titleEl.textContent = `${periodLabel}收入結構比例`;
       }
       renderOverview();
     }
@@ -1794,6 +1810,37 @@
       const rangeTextEl = document.getElementById('mainCycleRangeText');
       if (rangeTextEl) {
         rangeTextEl.textContent = `週期：${formatShortDate(cycles.mainStart)} ~ ${formatShortDate(cycles.mainEnd)} (5日~4日)`;
+      }
+
+      // 計算圖表「當日 / 當週 / 當期」時間區間與標題
+      const now = new Date();
+      let chartStart, chartEnd, chartPeriodLabel, chartSubText;
+      if (chartRangeMode === 'day') {
+        chartStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+        chartEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+        chartPeriodLabel = '當日';
+        chartSubText = `範圍：今日 (${formatShortDate(chartStart)})`;
+      } else if (chartRangeMode === 'week') {
+        const dayOfWeek = now.getDay(); // 0(日)~6(六)，轉為週一為每週第一天
+        const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+        chartStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon, 0, 0, 0);
+        chartEnd = new Date(chartStart.getFullYear(), chartStart.getMonth(), chartStart.getDate() + 6, 23, 59, 59);
+        chartPeriodLabel = '當週';
+        chartSubText = `範圍：本週 (${formatShortDate(chartStart)} ~ ${formatShortDate(chartEnd)})`;
+      } else {
+        chartStart = cycles.mainStart;
+        chartEnd = cycles.mainEnd;
+        chartPeriodLabel = cycleOffset === 0 ? '本期' : (cycleOffset < 0 ? `上${Math.abs(cycleOffset)}期` : `下${cycleOffset}期`);
+        chartSubText = `範圍：${formatShortDate(chartStart)} ~ ${formatShortDate(chartEnd)} (5日~4日)`;
+      }
+
+      const chartTitleEl = document.getElementById('chartTitle');
+      if (chartTitleEl) {
+        chartTitleEl.textContent = `${chartPeriodLabel}${chartMode === 'expense' ? '支出' : '收入'}結構比例`;
+      }
+      const chartSubEl = document.getElementById('chartSubRangeText');
+      if (chartSubEl) {
+        chartSubEl.textContent = chartSubText;
       }
 
       let cycleIncome = 0;
@@ -1822,9 +1869,10 @@
             cycleExpense += amt;
             if (r.payment === '現金') cashTotal += amt;
           }
-          if (rType === chartMode) {
-            catTotals[r.category] = (catTotals[r.category] || 0) + amt;
-          }
+        }
+
+        if (rType === chartMode && d >= chartStart && d <= chartEnd) {
+          catTotals[r.category] = (catTotals[r.category] || 0) + amt;
         }
 
         if (rType === 'expense' && r.payment === '其他卡' && cardDate >= cycles.mainStart && cardDate <= cycles.mainEnd) {
@@ -1847,13 +1895,6 @@
           if (!r.reconciled) taishinUnreconciled++;
         }
       });
-
-      const cycleNet = cycleIncome - cycleExpense;
-      document.getElementById('statCycleIncome').textContent = `+$${cycleIncome.toLocaleString()}`;
-      document.getElementById('statCycleExpense').textContent = `-$${cycleExpense.toLocaleString()}`;
-      const netEl = document.getElementById('statCycleNet');
-      netEl.textContent = `${cycleNet >= 0 ? '' : '-'}$${Math.abs(cycleNet).toLocaleString()}`;
-      netEl.className = `text-sm sm:text-base font-mono font-bold mt-1 ${cycleNet >= 0 ? 'text-[#3B7A57]' : 'text-[#C85A32]'}`;
 
       document.getElementById('statEsun').textContent = `$${esunTotal.toLocaleString()}`;
       document.getElementById('rangeEsun').textContent = `${formatShortDate(cycles.esunStart)} ~ ${formatShortDate(cycles.esunEnd)}`;
@@ -1886,8 +1927,19 @@
       const catList = chartMode === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
       const totalForChart = Object.values(catTotals).reduce((a, b) => a + b, 0);
 
+      const chartTotalEl = document.getElementById('chartTotalAmountText');
+      if (chartTotalEl) {
+        if (chartMode === 'expense') {
+          chartTotalEl.textContent = `總支出 $${totalForChart.toLocaleString()}`;
+          chartTotalEl.className = 'text-[11px] font-mono font-bold text-[#C85A32] bg-[#FAF1ED] px-2 py-0.5 rounded-md border border-[#EBD5CC]';
+        } else {
+          chartTotalEl.textContent = `總收入 $${totalForChart.toLocaleString()}`;
+          chartTotalEl.className = 'text-[11px] font-mono font-bold text-[#3B7A57] bg-[#F3F6F2] px-2 py-0.5 rounded-md border border-[#D4DFD1]';
+        }
+      }
+
       if (totalForChart === 0) {
-        chartContainer.innerHTML = `<div class="py-6 text-center text-xs text-[#8C7D70]">該週期尚無${chartMode === 'expense' ? '支出' : '收入'}紀錄唷 📒</div>`;
+        chartContainer.innerHTML = `<div class="py-6 text-center text-xs text-[#8C7D70]">${chartPeriodLabel}尚無${chartMode === 'expense' ? '支出' : '收入'}紀錄唷 📒</div>`;
         return;
       }
 
@@ -2001,7 +2053,7 @@
       searchTargetBookKey = targetSelectEl.value;
       searchAllHistory = false;
       updateSearchScopeUI();
-      renderLedger();
+      renderSearchPage();
     }
 
     function updateSearchScopeUI() {
@@ -2034,11 +2086,11 @@
     }
 
     function jumpToUnreconciledCard(paymentName) {
-      switchTab('ledger');
-      resetLedgerFilters();
-      document.getElementById('ledgerPaymentFilter').value = paymentName;
-      document.getElementById('ledgerPeriodFilter').value = 'UNSETTLED_ONLY';
-      renderLedger();
+      switchTab('search');
+      resetSearchFilters();
+      document.getElementById('searchPaymentFilter').value = paymentName;
+      document.getElementById('searchPeriodFilter').value = 'UNSETTLED_ONLY';
+      renderSearchPage();
     }
 
     function toggleAnnualSummaryPanel() {
@@ -2051,7 +2103,6 @@
       const selectEl = document.getElementById('ledgerBookMonthSelect');
       if (selectEl) {
         selectEl.value = bookKey;
-        document.getElementById('ledgerPeriodFilter').value = 'ALL';
         renderLedger();
       }
     }
@@ -2094,29 +2145,29 @@
     }
 
     function jumpToLedgerWithFilter(paymentName) {
-      switchTab('ledger');
-      resetLedgerFilters();
-      document.getElementById('ledgerPaymentFilter').value = paymentName;
+      switchTab('search');
+      resetSearchFilters();
+      document.getElementById('searchPaymentFilter').value = paymentName;
       if (paymentName === '玉山卡') {
-        document.getElementById('ledgerPeriodFilter').value = cycleOffset === 0 ? 'ESUN_CURR' : 'ESUN_PREV';
+        document.getElementById('searchPeriodFilter').value = cycleOffset === 0 ? 'ESUN_CURR' : 'ESUN_PREV';
       } else if (paymentName === '台新卡') {
-        document.getElementById('ledgerPeriodFilter').value = cycleOffset === 0 ? 'TAISHIN_CURR' : 'TAISHIN_PREV';
+        document.getElementById('searchPeriodFilter').value = cycleOffset === 0 ? 'TAISHIN_CURR' : 'TAISHIN_PREV';
       }
-      renderLedger();
+      renderSearchPage();
     }
 
     function jumpToLedgerByType(typeVal) {
-      switchTab('ledger');
-      resetLedgerFilters();
-      document.getElementById('ledgerTypeFilter').value = typeVal;
-      renderLedger();
+      switchTab('search');
+      resetSearchFilters();
+      document.getElementById('searchTypeFilter').value = typeVal;
+      renderSearchPage();
     }
 
     function jumpToLedgerByCategory(catId) {
-      switchTab('ledger');
-      resetLedgerFilters();
-      document.getElementById('ledgerCategoryFilter').value = catId;
-      renderLedger();
+      switchTab('search');
+      resetSearchFilters();
+      document.getElementById('searchCategoryFilter').value = catId;
+      renderSearchPage();
     }
 
     function toggleReconcileRecord(id) {
@@ -2125,6 +2176,7 @@
       rec.reconciled = !rec.reconciled;
       saveRecords();
       renderLedger();
+      renderSearchPage();
       showStampToast(rec.reconciled ? '已蓋章 Check OK' : '已取消核對', rec.reconciled ? 'income' : 'expense');
     }
 
@@ -2135,7 +2187,7 @@
         if (val) clearBtn.classList.remove('hidden');
         else clearBtn.classList.add('hidden');
       }
-      renderLedger();
+      renderSearchPage();
     }
 
     function clearLedgerSearch() {
@@ -2143,9 +2195,7 @@
       if (inputEl) inputEl.value = '';
       const clearBtn = document.getElementById('clearSearchBtn');
       if (clearBtn) clearBtn.classList.add('hidden');
-      searchAllHistory = true;
-      updateSearchScopeUI();
-      renderLedger();
+      renderSearchPage();
     }
 
     function highlightKeyword(text, keyword) {
@@ -2158,19 +2208,6 @@
 
     function renderLedger() {
       const bookKey = document.getElementById('ledgerBookMonthSelect').value;
-      const periodFilter = document.getElementById('ledgerPeriodFilter').value;
-      const typeFilter = document.getElementById('ledgerTypeFilter').value;
-      const paymentFilter = document.getElementById('ledgerPaymentFilter').value;
-      const categoryFilter = document.getElementById('ledgerCategoryFilter').value;
-      const rawKeyword = (document.getElementById('ledgerSearchInput').value || '').trim();
-      const keyword = rawKeyword.toLowerCase();
-      const activeSearchBook = searchAllHistory
-        ? 'ALL'
-        : (searchTargetBookKey || (bookKey !== 'ALL' ? bookKey : getDefaultBookKeyForDate(new Date())));
-      const isGlobalKeywordSearch = Boolean(keyword && searchAllHistory && periodFilter === 'ALL');
-
-      const currCycles = getBillingCycles(0);
-      const prevCycles = getBillingCycles(-1);
 
       const bookRecords = records.filter(r => {
         if (bookKey === 'ALL') return true;
@@ -2201,7 +2238,57 @@
         renderAnnualSummaryList(keys);
       }
 
-      let filtered = records.filter(r => {
+      const listEl = document.getElementById('ledgerList');
+      updateLedgerFilteredSummary(bookRecords, '');
+      if (bookRecords.length === 0) {
+        const bookLabelText = bookKey === 'ALL' ? '所有月份' : formatRocBookName(bookKey);
+        listEl.innerHTML = `<div class="py-10 text-center text-xs text-[#8C7D70]">「${bookLabelText}」目前還沒有收支紀錄唷 📒</div>`;
+        return;
+      }
+
+      // 若手動切換「全部單筆」，直接展開顯示所有單筆明細
+      if (ledgerFlatView) {
+        listEl.className = 'mt-3 divide-y divide-[#E6DDD0]';
+        listEl.innerHTML = bookRecords.map(r => renderSingleLedgerRow(r, '', bookKey === 'ALL', bookKey)).join('');
+        return;
+      }
+
+      // 預設模式：分類明細收入 & 支出結構比例進度條（點擊分類列才展開細項）
+      listEl.className = 'mt-3 space-y-3.5';
+      const incomeItems = bookRecords.filter(r => (r.type || 'expense') === 'income');
+      const expenseItems = bookRecords.filter(r => (r.type || 'expense') !== 'income');
+
+      const sectionsHtml = [];
+      if (expenseItems.length > 0) {
+        sectionsHtml.push(renderCategoryGroupSection('expense', expenseItems, '', bookKey === 'ALL', bookKey));
+      }
+      if (incomeItems.length > 0) {
+        sectionsHtml.push(renderCategoryGroupSection('income', incomeItems, '', bookKey === 'ALL', bookKey));
+      }
+
+      listEl.innerHTML = sectionsHtml.join('');
+    }
+
+    // 獨立分頁 4：搜尋花費渲染
+    function renderSearchPage() {
+      const listEl = document.getElementById('searchResultList');
+      if (!listEl) return;
+
+      const rawKeyword = (document.getElementById('ledgerSearchInput')?.value || '').trim();
+      const keyword = rawKeyword.toLowerCase();
+      const periodFilter = document.getElementById('searchPeriodFilter')?.value || 'ALL';
+      const typeFilter = document.getElementById('searchTypeFilter')?.value || 'ALL';
+      const paymentFilter = document.getElementById('searchPaymentFilter')?.value || 'ALL';
+      const categoryFilter = document.getElementById('searchCategoryFilter')?.value || 'ALL';
+
+      const activeSearchBook = searchAllHistory
+        ? 'ALL'
+        : (searchTargetBookKey || getDefaultBookKeyForDate(new Date()));
+
+      const currCycles = getBillingCycles(0);
+      const prevCycles = getBillingCycles(-1);
+
+      const filtered = records.filter(r => {
         const rType = r.type || 'expense';
         const cardDt = getEffectiveCardDate(r);
 
@@ -2214,18 +2301,11 @@
         } else if (periodFilter === 'TAISHIN_PREV') {
           if (r.payment !== '台新卡' || cardDt < prevCycles.taishinStart || cardDt > prevCycles.taishinEnd) return false;
         } else {
-          if (keyword && periodFilter === 'ALL') {
-            if (!searchAllHistory && activeSearchBook !== 'ALL') {
-              const belongsToSearchBook = r.settledBook
-                ? r.settledBook === activeSearchBook
-                : getDefaultBookKeyForDate(parseLocalDate(r.date)) === activeSearchBook;
-              if (!belongsToSearchBook) return false;
-            }
-          } else if (bookKey !== 'ALL') {
-            const belongsToBook = r.settledBook
-              ? r.settledBook === bookKey
-              : getDefaultBookKeyForDate(parseLocalDate(r.date)) === bookKey;
-            if (!belongsToBook) return false;
+          if (!searchAllHistory && activeSearchBook !== 'ALL') {
+            const belongsToSearchBook = r.settledBook
+              ? r.settledBook === activeSearchBook
+              : getDefaultBookKeyForDate(parseLocalDate(r.date)) === activeSearchBook;
+            if (!belongsToSearchBook) return false;
           }
           if (periodFilter === 'SETTLED_ONLY' && !r.settledBook) return false;
           if (periodFilter === 'UNSETTLED_ONLY' && r.settledBook) return false;
@@ -2244,122 +2324,254 @@
         return true;
       });
 
-      const bannerEl = document.getElementById('searchResultBanner');
-      if (bannerEl) {
-        if (keyword) {
-          bannerEl.classList.remove('hidden');
-          const matchedExp = filtered.filter(r => (r.type || 'expense') === 'expense').reduce((s, r) => s + (Number(r.amount) || 0), 0);
-          const matchedInc = filtered.filter(r => (r.type || 'expense') === 'income').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const matchedExp = filtered.filter(r => (r.type || 'expense') === 'expense').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const matchedInc = filtered.filter(r => (r.type || 'expense') === 'income').reduce((s, r) => s + (Number(r.amount) || 0), 0);
 
-          const effectiveScope = periodFilter === 'ALL' ? activeSearchBook : bookKey;
-          document.getElementById('searchScopeBadge').textContent = effectiveScope === 'ALL'
-            ? '📚 所有帳本'
-            : `🎯 指定帳本：${formatRocBookName(effectiveScope)}`;
-          document.getElementById('searchResultCountText').textContent = `共 ${filtered.length} 筆`;
-
-          const parts = [];
-          if (matchedExp > 0) parts.push(`支出 -$${matchedExp.toLocaleString()}`);
-          if (matchedInc > 0) parts.push(`收入 +$${matchedInc.toLocaleString()}`);
-          document.getElementById('searchResultAmountText').textContent = parts.length > 0 ? `（${parts.join(' / ')}）` : '';
-        } else {
-          bannerEl.classList.add('hidden');
-        }
+      const scopeBadgeEl = document.getElementById('searchScopeBadge');
+      if (scopeBadgeEl) {
+        scopeBadgeEl.textContent = searchAllHistory
+          ? '📚 所有帳本'
+          : `🎯 指定帳本：${formatRocBookName(activeSearchBook)}`;
       }
+      const countEl = document.getElementById('searchResultCountText');
+      if (countEl) countEl.textContent = `共 ${filtered.length} 筆`;
+      const expEl = document.getElementById('searchResultExpenseText');
+      if (expEl) expEl.textContent = `支出 -$${matchedExp.toLocaleString()}`;
+      const incEl = document.getElementById('searchResultIncomeText');
+      if (incEl) incEl.textContent = `收入 +$${matchedInc.toLocaleString()}`;
 
-      const listEl = document.getElementById('ledgerList');
       if (filtered.length === 0) {
-        const bookLabelText = (keyword && periodFilter === 'ALL')
-          ? (activeSearchBook === 'ALL' ? '所有帳本' : formatRocBookName(activeSearchBook))
-          : (bookKey === 'ALL' ? '所有月份' : formatRocBookName(bookKey));
+        const bookLabelText = searchAllHistory ? '所有帳本' : formatRocBookName(activeSearchBook);
         const emptyHint = keyword
-          ? `在「${bookLabelText}」中找不到符合「${escapeHtml(rawKeyword)}」的紀錄唷 🔎`
-          : `${bookLabelText}目前沒有符合條件的明細唷 📒`;
+          ? `在「${bookLabelText}」找不到包含「${escapeHtml(rawKeyword)}」的紀錄唷 📒`
+          : `在「${bookLabelText}」沒有符合篩選條件的紀錄唷 📒`;
         listEl.innerHTML = `<div class="py-10 text-center text-xs text-[#8C7D70]">${emptyHint}</div>`;
         return;
       }
 
-      const allCats = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES];
-      listEl.innerHTML = filtered.map(r => {
-        const rType = r.type || 'expense';
-        const isIncome = rType === 'income';
-        const catObj = allCats.find(c => c.id === r.category) || { emoji: '✨', stickerBg: 'bg-[#F5EFE6] text-[#6E645B] border-[#E6DDD0]' };
-        const isCard = !isIncome && (r.payment === '玉山卡' || r.payment === '台新卡' || r.payment === '其他卡');
-        const effectiveBookKey = r.settledBook || getDefaultBookKeyForDate(parseLocalDate(r.date));
-        const catDisplayText = r.category;
+      listEl.innerHTML = filtered
+        .map(r => renderSingleLedgerRow(r, rawKeyword, searchAllHistory, activeSearchBook))
+        .join('');
+    }
 
-        const checkBadgeHtml = isCard ? `
-          <button type="button" onclick="toggleReconcileRecord('${r.id}')"
-            class="stamp-badge text-[10px] font-bold transition cursor-pointer ${
-              r.reconciled
-                ? 'bg-[#F3F6F2] text-[#3B7A57] border-[#3B7A57]'
-                : 'border-dashed text-[#8C7D70] hover:text-[#3B7A57] hover:border-[#3B7A57]'
-            }">
-            ${r.reconciled ? '✅ Check OK' : '☐ Check OK'}
-          </button>
-        ` : '';
+    function resetSearchFilters() {
+      const searchInput = document.getElementById('ledgerSearchInput');
+      if (searchInput) searchInput.value = '';
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      const periodSel = document.getElementById('searchPeriodFilter');
+      if (periodSel) periodSel.value = 'ALL';
+      const typeSel = document.getElementById('searchTypeFilter');
+      if (typeSel) typeSel.value = 'ALL';
+      const paySel = document.getElementById('searchPaymentFilter');
+      if (paySel) paySel.value = 'ALL';
+      const catSel = document.getElementById('searchCategoryFilter');
+      if (catSel) catSel.value = 'ALL';
+      searchAllHistory = true;
+      updateSearchScopeUI();
+      renderSearchPage();
+    }
 
-        const settledBadgeHtml = r.settledBook ? `
-          <span class="stamp-badge text-[9px] font-bold bg-[#F3F6F2] text-[#4A6147] border-[#8FA88B]">
-            📦 ${escapeHtml(formatRocBookName(r.settledBook))}
-          </span>
-        ` : ((isGlobalKeywordSearch || bookKey === 'ALL') ? `
-          <span class="stamp-badge text-[9px] font-bold bg-[#FBF7EE] text-[#8A6B2E] border-[#DFB768]">
-            📘 ${escapeHtml(formatRocBookName(effectiveBookKey))}
-          </span>
-        ` : '');
+    function renderCategoryGroupSection(groupType, items, rawKeyword, isGlobalKeywordSearch, bookKey) {
+      const isIncome = groupType === 'income';
+      const catList = isIncome ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const sectionTotal = items.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
 
-        const deferBadgeHtml = r.deferNextCycle ? `
-          <span class="stamp-badge text-[9px] font-bold text-[#8A6B2E]">⏳ 順延下期</span>
-        ` : '';
+      // 依分類彙整金額與筆數
+      const groupMap = {};
+      items.forEach(r => {
+        if (!groupMap[r.category]) groupMap[r.category] = [];
+        groupMap[r.category].push(r);
+      });
+
+      const sortedGroups = Object.keys(groupMap)
+        .map(catId => {
+          const recs = groupMap[catId];
+          const total = recs.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          const catObj = catList.find(c => c.id === catId) || {
+            id: catId,
+            label: catId,
+            emoji: '✨',
+            stickerBg: 'bg-[#FAF6F0] text-[#3E362E] border-[#E6DDD0]',
+            barColor: isIncome ? 'bg-[#8FA88B]' : 'bg-[#C8A98E]'
+          };
+          return { catId, catObj, recs, total };
+        })
+        .sort((a, b) => b.total - a.total);
+
+      const headerBg = isIncome
+        ? 'bg-[#F3F6F2] border-[#D4DFD1] text-[#3B7A57]'
+        : 'bg-[#FAF1ED] border-[#EBD5CC] text-[#C85A32]';
+
+      const rowsHtml = sortedGroups.map(g => {
+        const groupKey = `${groupType}:${g.catId}`;
+        const isExpanded = expandedLedgerGroups.has(groupKey);
+        const pct = sectionTotal > 0 ? Math.round((g.total / sectionTotal) * 100) : 0;
+        const barColor = g.catObj.barColor || (isIncome ? 'bg-[#8FA88B]' : 'bg-[#C8A98E]');
 
         return `
-          <div class="py-3.5 flex items-center justify-between gap-2.5">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-2xl border flex items-center justify-center text-base shrink-0 mt-0.5 ${catObj.stickerBg}">
-                ${renderCategoryIcon(catObj, 'text-base')}
+          <div class="bg-[#FFFDF9] border border-[#E6DDD0] rounded-2xl overflow-hidden transition">
+            <button type="button" onclick="toggleLedgerCategoryGroup('${groupKey}')"
+              class="w-full px-3.5 py-3 text-left hover:bg-[#FAF6F0]/70 transition group">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-[#3E362E] flex items-center gap-1.5 group-hover:text-[#D98A6C] transition">
+                  ${renderCategoryIcon(g.catObj, 'text-sm')}
+                  <span>${escapeHtml(g.catObj.label)}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#F5EFE6] text-[#8C7D70]">${g.recs.length} 筆</span>
+                </span>
+                <span class="flex items-center gap-1.5 font-mono font-bold ${isIncome ? 'text-[#3B7A57]' : 'text-[#3E362E]'}">
+                  <span>${isIncome ? '+' : ''}$${g.total.toLocaleString()}</span>
+                  <span class="text-[#8C7D70] font-normal">(${pct}%)</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-[#8C7D70] ml-0.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}"></i>
+                </span>
               </div>
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${isIncome ? '<span class="stamp-badge text-[9px] font-bold bg-[#F3F6F2] text-[#3B7A57]">收入</span>' : ''}
-                  <span class="text-sm font-bold text-[#3E362E] truncate">${highlightKeyword(r.note || catDisplayText, rawKeyword)}</span>
-                  <span class="stamp-badge text-[10px] font-bold text-[#8C7D70]">${highlightKeyword(r.payment, rawKeyword)}</span>
-                  ${settledBadgeHtml}
-                  ${deferBadgeHtml}
-                </div>
-                <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] font-mono text-[#8C7D70]">
-                  <span>${r.date.replace(/-/g, '.')} · ${highlightKeyword(catDisplayText, rawKeyword)}</span>
-                  ${checkBadgeHtml}
-                </div>
+              <div class="w-full h-2.5 bg-[#F5EFE6] rounded-full overflow-hidden border border-[#E6DDD0]">
+                <div class="h-full ${barColor} crayon-bar rounded-full transition-all duration-300" style="width: ${pct}%"></div>
               </div>
-            </div>
+            </button>
 
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm font-mono font-bold ${isIncome ? 'text-[#3B7A57]' : 'text-[#3E362E]'}">
-                ${isIncome ? '+' : ''}$${Number(r.amount).toLocaleString()}
-              </span>
-              <button type="button" onclick="openEditModal('${r.id}')" class="p-1.5 text-[#8C7D70] hover:text-[#3E362E] transition" title="編輯">
-                <i class="fa-solid fa-pen text-xs"></i>
-              </button>
-              <button type="button" onclick="confirmDeleteRecord('${r.id}')" class="p-1.5 text-[#8C7D70] hover:text-[#D98A6C] transition" title="刪除">
-                <i class="fa-solid fa-trash text-xs"></i>
-              </button>
-            </div>
+            ${isExpanded ? `
+              <div class="px-3.5 pb-2 pt-1 bg-[#FAF6F0]/60 border-t border-[#E6DDD0] divide-y divide-[#E6DDD0]">
+                ${g.recs.map(r => renderSingleLedgerRow(r, rawKeyword, isGlobalKeywordSearch, bookKey)).join('')}
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
+
+      return `
+        <div class="space-y-2">
+          <div class="px-3.5 py-2 rounded-xl border ${headerBg} flex items-center justify-between gap-2 text-xs font-bold">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <span class="shrink-0">${isIncome ? '💰' : '💸'}</span>
+              <span class="truncate">${isIncome ? '分類明細 · 收入結構' : '分類明細 · 支出結構'}</span>
+            </span>
+            <span class="font-mono tabular-nums text-right shrink-0">${isIncome ? '+' : '-'}$${sectionTotal.toLocaleString()}</span>
+          </div>
+          <div class="space-y-2.5">
+            ${rowsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSingleLedgerRow(r, rawKeyword, isGlobalKeywordSearch, bookKey) {
+      const rType = r.type || 'expense';
+      const catList = rType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const catObj = catList.find(c => c.id === r.category) || { label: r.category, emoji: '✨', stickerBg: 'bg-[#FAF6F0] text-[#3E362E] border-[#E6DDD0]' };
+      const isCard = rType === 'expense' && (r.payment === '玉山卡' || r.payment === '台新卡' || r.payment === '其他卡');
+      const bookName = formatRocBookName(r.settledBook || getDefaultBookKeyForDate(parseLocalDate(r.date)));
+
+      let paymentBadgeClass = 'bg-[#FAF6F0] text-[#8C7D70] border-[#E6DDD0]';
+      if (r.payment === '玉山卡') paymentBadgeClass = 'bg-[#F3F6F2] text-[#4A6147] border-[#D4DFD1]';
+      else if (r.payment === '台新卡') paymentBadgeClass = 'bg-[#FAF1ED] text-[#9E5338] border-[#EBD5CC]';
+      else if (r.payment === '現金') paymentBadgeClass = 'bg-[#FBF7EE] text-[#8A6B2E] border-[#EBE0C9]';
+      else if (r.payment === '薪資扣除') paymentBadgeClass = 'bg-[#F1F7F6] text-[#3F6B63] border-[#CFE0DD]';
+      else if (r.payment === '其他卡' || r.payment === '其他') paymentBadgeClass = 'bg-[#F2F5F8] text-[#526B80] border-[#D6E0E8]';
+
+      const titleHtml = r.note
+        ? highlightKeyword(r.note, rawKeyword)
+        : highlightKeyword(r.category, rawKeyword);
+
+      return `
+        <div class="py-3 flex items-start justify-between gap-2.5 group">
+          <div class="flex items-start gap-2.5 min-w-0 flex-1">
+            <div class="w-9 h-9 rounded-2xl border ${catObj.stickerBg} flex items-center justify-center shrink-0 mt-0.5">
+              ${renderCategoryIcon(catObj, 'text-base')}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-sm font-bold text-[#3E362E] break-all">${titleHtml}</span>
+                ${r.note ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#F5EFE6] text-[#8C7D70]">${highlightKeyword(r.category, rawKeyword)}</span>` : ''}
+                ${r.deferNextCycle ? `<span class="stamp-badge text-[9px] font-bold text-[#8A6B2E] bg-[#FBF7EE]">順延下期</span>` : ''}
+                ${r.settledBook ? `<span class="stamp-badge text-[9px] font-bold text-[#3B7A57] bg-[#F3F6F2]">已歸檔·${formatRocBookName(r.settledBook)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] text-[#8C7D70]">
+                <span class="font-mono">${r.date}</span>
+                <span class="px-1.5 py-0.5 rounded-md border font-bold text-[10px] ${paymentBadgeClass}">${escapeHtml(r.payment)}</span>
+                ${(isGlobalKeywordSearch || bookKey === 'ALL') ? `<span class="text-[10px] text-[#8A6B2E] font-bold">📘 ${bookName}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <div class="font-mono font-bold text-sm ${rType === 'income' ? 'text-[#3B7A57]' : 'text-[#C85A32]'}">
+              ${rType === 'income' ? '+' : '-'}$${Number(r.amount).toLocaleString()}
+            </div>
+            <div class="flex items-center gap-1">
+              ${isCard ? `
+                <button type="button" onclick="toggleReconcileRecord('${r.id}')" title="${r.reconciled ? '已核對無誤' : '點擊標記已核對'}"
+                  class="px-1.5 py-0.5 rounded-lg border text-[10px] font-bold transition ${
+                    r.reconciled
+                      ? 'bg-[#F3F6F2] text-[#3B7A57] border-[#8FA88B]'
+                      : 'bg-[#FAF6F0] text-[#8C7D70] border-[#E6DDD0] hover:border-[#8FA88B]'
+                  }">
+                  ${r.reconciled ? '✅ OK' : '核對'}
+                </button>
+              ` : ''}
+              <button type="button" onclick="openEditModal('${r.id}')" title="編輯"
+                class="w-7 h-7 rounded-lg bg-[#FAF6F0] hover:bg-[#F5EFE6] border border-[#E6DDD0] text-[#8C7D70] hover:text-[#3E362E] flex items-center justify-center text-xs transition">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button type="button" onclick="confirmDeleteRecord('${r.id}')" title="刪除"
+                class="w-7 h-7 rounded-lg bg-[#FAF6F0] hover:bg-[#FAF1ED] border border-[#E6DDD0] text-[#8C7D70] hover:text-[#D98A6C] flex items-center justify-center text-xs transition">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleLedgerCategoryGroup(groupKey) {
+      if (expandedLedgerGroups.has(groupKey)) {
+        expandedLedgerGroups.delete(groupKey);
+      } else {
+        expandedLedgerGroups.add(groupKey);
+      }
+      renderLedger();
+    }
+
+    function toggleLedgerFlatView() {
+      ledgerFlatView = !ledgerFlatView;
+      const label = document.getElementById('toggleLedgerViewModeLabel');
+      if (label) {
+        label.textContent = ledgerFlatView ? '返回分類彙整' : '切換全部單筆';
+      }
+      renderLedger();
+    }
+
+    function updateLedgerFilteredSummary(filtered, rawKeyword) {
+      const countEl = document.getElementById('ledgerFilteredCountText');
+      const expEl = document.getElementById('ledgerFilteredExpenseText');
+      const incEl = document.getElementById('ledgerFilteredIncomeText');
+      const toggleBtn = document.getElementById('toggleLedgerViewModeBtn');
+      if (!countEl || !expEl || !incEl) return;
+
+      let filteredExp = 0;
+      let filteredInc = 0;
+      filtered.forEach(r => {
+        const amt = Number(r.amount) || 0;
+        if ((r.type || 'expense') === 'income') filteredInc += amt;
+        else filteredExp += amt;
+      });
+
+      countEl.textContent = `本帳本：${filtered.length} 筆`;
+      expEl.textContent = `支出 -$${filteredExp.toLocaleString()}`;
+      incEl.textContent = `收入 +$${filteredInc.toLocaleString()}`;
+
+      if (toggleBtn) {
+        if (rawKeyword) toggleBtn.classList.add('hidden');
+        else toggleBtn.classList.remove('hidden');
+      }
     }
 
     function resetLedgerFilters() {
       document.getElementById('ledgerBookMonthSelect').value = getDefaultBookKeyForDate(new Date());
-      document.getElementById('ledgerPeriodFilter').value = 'ALL';
-      document.getElementById('ledgerTypeFilter').value = 'ALL';
-      document.getElementById('ledgerPaymentFilter').value = 'ALL';
-      document.getElementById('ledgerCategoryFilter').value = 'ALL';
-      document.getElementById('ledgerSearchInput').value = '';
-      const clearBtn = document.getElementById('clearSearchBtn');
-      if (clearBtn) clearBtn.classList.add('hidden');
-      searchAllHistory = true;
-      updateSearchScopeUI();
+      ledgerFlatView = false;
+      expandedLedgerGroups.clear();
+      const label = document.getElementById('toggleLedgerViewModeLabel');
+      if (label) label.textContent = '切換全部單筆';
       renderLedger();
     }
 
@@ -2701,7 +2913,7 @@
       modal.classList.remove('flex');
     }
 
-    function showStampToast(text, type = 'expense') {
+    function showStampToast(text, type = 'expense', stampText = '済 STAMPED') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
       const el = document.createElement('div');
@@ -2709,7 +2921,9 @@
         ? 'bg-[#F3F6F2] text-[#3B7A57] border-[#3B7A57]'
         : 'bg-[#FFFDF9] text-[#D98A6C] border-[#D98A6C]';
       el.className = `stamp-animate px-4 py-2 rounded-2xl border-2 ${colorClass} shadow-lg font-bold text-xs flex items-center gap-2`;
-      el.innerHTML = `<span class="stamp-badge text-[10px] font-black">済 STAMPED</span><span>${escapeHtml(text)}</span>`;
+      el.innerHTML = text
+        ? `<span class="stamp-badge text-[10px] font-black">${escapeHtml(stampText)}</span><span>${escapeHtml(text)}</span>`
+        : `<span class="stamp-badge text-xs font-black px-2.5 py-0.5">${escapeHtml(stampText)}</span>`;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
