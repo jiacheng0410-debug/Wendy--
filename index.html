@@ -343,7 +343,7 @@
          分頁 2：📊 帳單總覽 (各通路結帳週期與結構比例頁)
     ====================================================== -->
     <div id="tab-overview" class="tab-page hidden space-y-5">
-      <!-- 1. 各通路支出與一鍵結算帶入帳本 -->
+      <!-- 1. 各通路支出總覽 -->
       <section class="techo-card rounded-3xl p-5 sm:p-6">
         <div class="washi-tape washi-matcha"></div>
 
@@ -351,7 +351,7 @@
           <div class="min-w-0">
             <h2 class="text-base font-bold text-[#3E362E] flex items-center gap-2">
               <span>📊</span>
-              <span>各通路支出與結算歸檔</span>
+              <span>各通路支出總覽</span>
             </h2>
             <p class="text-[11px] font-mono text-[#8C7D70] mt-0.5 truncate" id="mainCycleRangeText">週期：11/05 ~ 12/04 (5日~4日)</p>
           </div>
@@ -389,12 +389,6 @@
                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-70"></i>
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-[#EBE0C9]">
-              <button type="button" id="settleCashBtn" onclick="confirmSettleChannel('現金')"
-                class="sticker-btn w-full py-1.5 px-2 rounded-xl bg-[#DFB768] hover:bg-[#CFA655] text-[#3E362E] text-[11px] font-bold flex items-center justify-center gap-1 shadow-2xs">
-                <span>📦</span><span id="settleCashLabel">結算帶入帳本</span>
-              </button>
-            </div>
           </div>
 
           <!-- 2. 薪資扣除專區卡片 (5日 ~ 隔月4日) -->
@@ -412,15 +406,9 @@
                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-70"></i>
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-[#CFE0DD]">
-              <button type="button" id="settleSalaryDeductBtn" onclick="confirmSettleChannel('薪資扣除')"
-                class="sticker-btn w-full py-1.5 px-2 rounded-xl bg-[#7BA69E] hover:bg-[#69948C] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-2xs">
-                <span>📦</span><span id="settleSalaryDeductLabel">結算帶入帳本</span>
-              </button>
-            </div>
           </div>
 
-          <!-- 3. 玉山卡 (28日 ~ 隔月27日) -->
+          <!-- 3. 玉山卡 (29日 ~ 隔月28日，結帳日28號) -->
           <div class="rounded-2xl p-3.5 bg-[#F3F6F2] border border-[#D4DFD1] flex flex-col justify-between">
             <div>
               <div onclick="jumpToLedgerWithFilter('玉山卡')" class="cursor-pointer group">
@@ -428,7 +416,7 @@
                   <span class="text-xs font-bold text-[#4A6147] flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-[#8FA88B]"></span>玉山卡
                   </span>
-                  <span class="stamp-badge text-[9px] font-bold text-[#6E8A6A]">28~27結帳</span>
+                  <span class="stamp-badge text-[9px] font-bold text-[#6E8A6A]">29~28結帳</span>
                 </div>
                 <div class="text-xl sm:text-2xl font-bold font-mono text-[#3E362E] mt-2 tracking-tight group-hover:text-[#4A6147] transition" id="statEsun">$0</div>
                 <div class="text-[11px] font-mono text-[#6E8A6A] mt-1 flex items-center justify-between">
@@ -443,12 +431,6 @@
                   <span class="underline">去對帳</span>
                 </button>
               </div>
-            </div>
-            <div class="mt-2.5 pt-2 border-t border-[#D4DFD1]">
-              <button type="button" id="settleEsunBtn" onclick="confirmSettleChannel('玉山卡')"
-                class="sticker-btn w-full py-1.5 px-2 rounded-xl bg-[#8FA88B] hover:bg-[#7A9476] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-2xs">
-                <span>📦</span><span id="settleEsunLabel">結算帶入帳本</span>
-              </button>
             </div>
           </div>
 
@@ -476,12 +458,6 @@
                 </button>
               </div>
             </div>
-            <div class="mt-2.5 pt-2 border-t border-[#EBD5CC]">
-              <button type="button" id="settleTaishinBtn" onclick="confirmSettleChannel('台新卡')"
-                class="sticker-btn w-full py-1.5 px-2 rounded-xl bg-[#D98A6C] hover:bg-[#C7795B] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-2xs">
-                <span>📦</span><span id="settleTaishinLabel">結算帶入帳本</span>
-              </button>
-            </div>
           </div>
 
           <!-- 5. 其他卡 (5日 ~ 隔月4日) -->
@@ -498,12 +474,6 @@
                 <span id="rangeOtherCard">--/-- ~ --/--</span>
                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-70"></i>
               </div>
-            </div>
-            <div class="mt-2.5 pt-2 border-t border-[#D6E0E8]">
-              <button type="button" id="settleOtherCardBtn" onclick="confirmSettleChannel('其他卡')"
-                class="sticker-btn w-full py-1.5 px-2 rounded-xl bg-[#829BB0] hover:bg-[#6E879C] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-2xs">
-                <span>📦</span><span id="settleOtherCardLabel">結算帶入帳本</span>
-              </button>
             </div>
           </div>
         </div>
@@ -686,8 +656,8 @@
               <option value="ALL">📦 全部結算狀態</option>
               <option value="SETTLED_ONLY">✅ 已結算帶入</option>
               <option value="UNSETTLED_ONLY">⏳ 尚未結算</option>
-              <option value="ESUN_CURR">🌿 玉山本期 (28~27)</option>
-              <option value="ESUN_PREV">🌿 玉山上期 (28~27)</option>
+              <option value="ESUN_CURR">🌿 玉山本期 (29~28)</option>
+              <option value="ESUN_PREV">🌿 玉山上期 (29~28)</option>
               <option value="TAISHIN_CURR">🍑 台新本期 (8~7)</option>
               <option value="TAISHIN_PREV">🍑 台新上期 (8~7)</option>
             </select>
@@ -1624,10 +1594,10 @@
       const mainEnd = new Date(mainStart.getFullYear(), mainStart.getMonth() + 1, 4, 23, 59, 59);
       const mainTargetBook = formatBookKey(mainStart.getFullYear(), mainStart.getMonth());
 
-      // 2. 玉山卡結帳週期 (28日 ~ 隔月27日)
-      const baseEsunStart = d >= 28 ? new Date(y, m, 28) : new Date(y, m - 1, 28);
-      const esunStart = new Date(baseEsunStart.getFullYear(), baseEsunStart.getMonth() + offset, 28, 0, 0, 0);
-      const esunEnd = new Date(esunStart.getFullYear(), esunStart.getMonth() + 1, 27, 23, 59, 59);
+      // 2. 玉山卡結帳週期 (29日 ~ 隔月28日，結帳日28號)
+      const baseEsunStart = d >= 29 ? new Date(y, m, 29) : new Date(y, m - 1, 29);
+      const esunStart = new Date(baseEsunStart.getFullYear(), baseEsunStart.getMonth() + offset, 29, 0, 0, 0);
+      const esunEnd = new Date(esunStart.getFullYear(), esunStart.getMonth() + 1, 28, 23, 59, 59);
       const esunTargetBook = formatBookKey(esunEnd.getFullYear(), esunEnd.getMonth());
 
       // 3. 台新卡結帳週期 (8日 ~ 隔月7日)
@@ -1643,32 +1613,6 @@
       };
     }
 
-    function updateSettleButtonUI(prefix, count, targetBookKey, startDt, endDt, channelName) {
-      const btn = document.getElementById(`settle${prefix}Btn`);
-      const label = document.getElementById(`settle${prefix}Label`);
-      if (!btn || !label) return;
-
-      const rocName = formatRocBookName(targetBookKey);
-      if (count === 0) {
-        label.textContent = `無本期明細`;
-        btn.disabled = true;
-        btn.classList.add('opacity-50', 'cursor-not-allowed');
-        return;
-      }
-
-      btn.disabled = false;
-      btn.classList.remove('opacity-50', 'cursor-not-allowed');
-
-      const matching = getRecordsInChannelCycle(channelName, startDt, endDt);
-      const allSettled = matching.length > 0 && matching.every(r => r.settledBook === targetBookKey);
-
-      if (allSettled) {
-        label.textContent = `已帶入${rocName}`;
-      } else {
-        label.textContent = `結算帶入帳本`;
-      }
-    }
-
     function getRecordsInChannelCycle(channelName, startDt, endDt) {
       return records.filter(r => {
         if ((r.type || 'expense') !== 'expense') return false;
@@ -1678,53 +1622,6 @@
           : parseLocalDate(r.date);
         return dt >= startDt && dt <= endDt;
       });
-    }
-
-    function confirmSettleChannel(channelName) {
-      const cycles = getBillingCycles(cycleOffset);
-      let startDt, endDt, targetBookKey;
-
-      if (channelName === '玉山卡') {
-        startDt = cycles.esunStart;
-        endDt = cycles.esunEnd;
-        targetBookKey = cycles.esunTargetBook;
-      } else if (channelName === '台新卡') {
-        startDt = cycles.taishinStart;
-        endDt = cycles.taishinEnd;
-        targetBookKey = cycles.taishinTargetBook;
-      } else {
-        startDt = cycles.mainStart;
-        endDt = cycles.mainEnd;
-        targetBookKey = cycles.mainTargetBook;
-      }
-
-      const targets = getRecordsInChannelCycle(channelName, startDt, endDt);
-      const rocName = formatRocBookName(targetBookKey);
-
-      if (targets.length === 0) {
-        showToast(`${channelName}在此週期沒有明細可結算唷！`, 'info');
-        return;
-      }
-
-      const totalAmt = targets.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-      openConfirmModal(
-        `結算「${channelName}」帶入${rocName}？`,
-        `將把 ${formatShortDate(startDt)} ~ ${formatShortDate(endDt)} 期間共 ${targets.length} 筆（合計 $${totalAmt.toLocaleString()}）結算歸檔至「${rocName}」，並自動跳轉查看。`,
-        () => {
-          const isCard = channelName === '玉山卡' || channelName === '台新卡' || channelName === '其他卡';
-          targets.forEach(r => {
-            r.settledBook = targetBookKey;
-            if (isCard) r.reconciled = true;
-          });
-          saveRecords();
-          populateBookMonthSelect(targetBookKey);
-          refreshAllViews();
-          switchTab('ledger');
-          document.getElementById('ledgerBookMonthSelect').value = targetBookKey;
-          renderLedger();
-          showStampToast(`已結算帶入 ${rocName}`, 'income');
-        }
-      );
     }
 
     function refreshAllViews() {
@@ -1915,28 +1812,20 @@
       document.getElementById('statEsun').textContent = `$${esunTotal.toLocaleString()}`;
       document.getElementById('rangeEsun').textContent = `${formatShortDate(cycles.esunStart)} ~ ${formatShortDate(cycles.esunEnd)}`;
       updateUnreconciledPill('Esun', esunUnreconciled);
-      updateSettleButtonUI('Esun', esunCount, cycles.esunTargetBook, cycles.esunStart, cycles.esunEnd, '玉山卡');
 
       document.getElementById('statTaishin').textContent = `$${taishinTotal.toLocaleString()}`;
       document.getElementById('rangeTaishin').textContent = `${formatShortDate(cycles.taishinStart)} ~ ${formatShortDate(cycles.taishinEnd)}`;
       updateUnreconciledPill('Taishin', taishinUnreconciled);
-      updateSettleButtonUI('Taishin', taishinCount, cycles.taishinTargetBook, cycles.taishinStart, cycles.taishinEnd, '台新卡');
 
       const mainRangeStr = `${formatShortDate(cycles.mainStart)} ~ ${formatShortDate(cycles.mainEnd)}`;
       document.getElementById('statCash').textContent = `$${cashTotal.toLocaleString()}`;
       document.getElementById('rangeCash').textContent = mainRangeStr;
-      const cashCount = records.filter(r => (r.type || 'expense') === 'expense' && r.payment === '現金' && parseLocalDate(r.date) >= cycles.mainStart && parseLocalDate(r.date) <= cycles.mainEnd).length;
-      updateSettleButtonUI('Cash', cashCount, cycles.mainTargetBook, cycles.mainStart, cycles.mainEnd, '現金');
 
       document.getElementById('statOtherCard').textContent = `$${otherCardTotal.toLocaleString()}`;
       document.getElementById('rangeOtherCard').textContent = mainRangeStr;
-      const otherCount = records.filter(r => (r.type || 'expense') === 'expense' && r.payment === '其他卡' && getEffectiveCardDate(r) >= cycles.mainStart && getEffectiveCardDate(r) <= cycles.mainEnd).length;
-      updateSettleButtonUI('OtherCard', otherCount, cycles.mainTargetBook, cycles.mainStart, cycles.mainEnd, '其他卡');
 
       document.getElementById('statSalaryDeduct').textContent = `$${salaryDeductTotal.toLocaleString()}`;
       document.getElementById('rangeSalaryDeduct').textContent = mainRangeStr;
-      const salaryDeductCount = records.filter(r => (r.type || 'expense') === 'expense' && r.payment === '薪資扣除' && getEffectiveCardDate(r) >= cycles.mainStart && getEffectiveCardDate(r) <= cycles.mainEnd).length;
-      updateSettleButtonUI('SalaryDeduct', salaryDeductCount, cycles.mainTargetBook, cycles.mainStart, cycles.mainEnd, '薪資扣除');
 
       // 渲染結構比例條
       const chartContainer = document.getElementById('categoryChartContainer');
