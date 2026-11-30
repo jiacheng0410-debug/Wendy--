@@ -278,8 +278,66 @@
           <div class="min-w-0">
             <div class="flex items-center justify-between mb-2">
               <label class="text-xs font-bold text-[#8C7D70]" id="categoryFieldLabel">支出分類貼紙</label>
+              <button type="button" id="toggleCategoryEditorBtn" onclick="toggleCategoryEditor()"
+                class="sticker-btn px-2.5 py-0.5 rounded-lg bg-[#FBF7EE] hover:bg-[#F5EFE6] border border-[#DFB768]/80 text-[11px] font-bold text-[#8A6B2E] transition">
+                ✏️ 管理貼紙
+              </button>
             </div>
-            <div class="grid grid-cols-4 gap-1.5 sm:gap-2" id="categoryPills"></div>
+            <div class="flex flex-wrap gap-1.5" id="categoryPills"></div>
+
+            <!-- 自訂分類貼紙新增與排序編輯面板 -->
+            <div id="categoryEditorPanel" class="hidden mt-2.5 p-3 rounded-2xl bg-[#FAF6F0] border border-[#DFB768]/80 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-[#3E362E]">✋ 點著貼紙直接拖移位置，或新增貼紙</span>
+                <button type="button" onclick="confirmResetCategories()" class="text-[10px] font-bold text-[#8C7D70] hover:text-[#D98A6C]">恢復預設</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="newCategoryEmojiSelect"
+                  class="shrink-0 px-2 py-1.5 bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl text-sm text-[#3E362E] focus:outline-none focus:ring-1 focus:ring-[#C8A98E]">
+                  <option value="🧋">🧋</option>
+                  <option value="🍰">🍰</option>
+                  <option value="☕">☕</option>
+                  <option value="💄">💄</option>
+                  <option value="👗">👗</option>
+                  <option value="🐱">🐱</option>
+                  <option value="🐶">🐶</option>
+                  <option value="📚">📚</option>
+                  <option value="🎁">🎁</option>
+                  <option value="🎮">🎮</option>
+                  <option value="🌸">🌸</option>
+                  <option value="🧸">🧸</option>
+                  <option value="✈️">✈️</option>
+                  <option value="✨">✨</option>
+                </select>
+                <input type="text" id="newCategoryNameInput" placeholder="輸入新貼紙名稱（最多6字）..." maxlength="6"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomCategory();}"
+                  class="flex-1 min-w-0 px-2.5 py-1.5 bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl text-xs text-[#3E362E] focus:outline-none focus:ring-1 focus:ring-[#C8A98E]">
+                <button type="button" onclick="addCustomCategory()"
+                  class="sticker-btn shrink-0 px-3 py-1.5 rounded-xl bg-[#8FA88B] text-white text-xs font-bold">
+                  新增
+                </button>
+              </div>
+            </div>
+
+            <!-- 選擇「✈️ 出國」分類時顯示的單趟旅程（國家＋日期）標籤與出國細項輸入區 -->
+            <div id="tripTagWrapper" class="hidden mt-2.5 p-3 rounded-2xl bg-[#F2F5F8] border border-[#829BB0]/60 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-[#3E362E] flex items-center gap-1.5">
+                  <span>🧳</span>
+                  <span>單趟旅程標籤（日期＋國家）</span>
+                </label>
+                <span class="stamp-badge text-[9px] font-bold text-[#526B80] bg-[#FFFDF9] shrink-0">跨月獨立加總</span>
+              </div>
+              <input type="text" id="tripTagInput" placeholder="例如：2026/11 日本東京、2026/05 韓國首爾..."
+                class="w-full px-3 py-2 bg-[#FFFDF9] border border-[#D6E0E8] rounded-xl text-xs font-bold text-[#3E362E] placeholder:text-[#8C7D70] placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#829BB0]">
+              <div id="recentTripPills" class="flex flex-wrap items-center gap-1.5"></div>
+
+              <!-- 出國細項貼紙（機票 / 住宿 / 吃吃喝喝 / 當地交通 / 購物 / 其他） -->
+              <div class="pt-1.5 border-t border-[#D6E0E8]">
+                <label class="block text-[11px] font-bold text-[#526B80] mb-1.5">📌 出國細項分類</label>
+                <div class="flex flex-wrap gap-1.5" id="tripSubCategoryPills"></div>
+              </div>
+            </div>
           </div>
 
           <!-- 4. 支付/入帳方式印章按鈕 -->
@@ -299,6 +357,40 @@
                 </div>
                 <span class="stamp-badge text-[9px] font-bold text-[#8A6B2E] shrink-0">次期入帳</span>
               </label>
+            </div>
+          </div>
+
+          <!-- 4. 支付/入帳方式印章按鈕 -->
+          <div class="min-w-0">
+            <label class="block text-xs font-bold text-[#8C7D70] mb-2" id="paymentFieldLabel">支付方式</label>
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 sm:gap-2" id="paymentPills"></div>
+
+            <!-- 信用卡/薪資扣除跨結帳日請款順延選項 -->
+            <div id="deferCycleWrapper" class="hidden mt-2.5">
+              <label class="cursor-pointer flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-[#FBF7EE] border border-[#DFB768]/80 hover:border-[#C8A98E] transition select-none">
+                <div class="flex items-center gap-2 min-w-0">
+                  <input type="checkbox" id="deferCycleInput" class="w-4 h-4 shrink-0 accent-[#D98A6C] rounded cursor-pointer">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-[#3E362E] leading-snug">⏳ 商店跨結帳日請款（順延下期）</div>
+                    <div class="text-[10px] text-[#8A6B2E] leading-snug">消費日不變，但帳單歸入下一期結算</div>
+                  </div>
+                </div>
+                <span class="stamp-badge text-[9px] font-bold text-[#8A6B2E] shrink-0">次期入帳</span>
+              </label>
+            </div>
+
+            <!-- 選擇「✈️ 出國」分類時顯示的單趟旅程（國家＋日期）標籤輸入區 -->
+            <div id="tripTagWrapper" class="hidden mt-2.5 p-3 rounded-2xl bg-[#F2F5F8] border border-[#829BB0]/60 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-bold text-[#3E362E] flex items-center gap-1.5">
+                  <span>🧳</span>
+                  <span>單趟旅程標籤（日期＋國家）</span>
+                </label>
+                <span class="stamp-badge text-[9px] font-bold text-[#526B80] bg-[#FFFDF9] shrink-0">跨月獨立加總</span>
+              </div>
+              <input type="text" id="tripTagInput" placeholder="例如：2026/11 日本東京、2026/05 韓國首爾..."
+                class="w-full px-3 py-2 bg-[#FFFDF9] border border-[#D6E0E8] rounded-xl text-xs font-bold text-[#3E362E] placeholder:text-[#8C7D70] placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-[#829BB0]">
+              <div id="recentTripPills" class="flex flex-wrap items-center gap-1.5"></div>
             </div>
           </div>
 
@@ -517,6 +609,22 @@
 
         <div id="categoryChartContainer" class="space-y-3"></div>
       </section>
+
+      <!-- 4. ✈️ 單趟出國旅程總覽（依日期＋國家統計單趟總花費，不影響月結） -->
+      <section id="tripSummarySection" class="techo-card rounded-3xl p-5 sm:p-6 hidden">
+        <div class="washi-tape washi-mist"></div>
+        <div class="flex items-center justify-between gap-2 mb-3 pt-1">
+          <div>
+            <h2 class="text-base font-bold text-[#3E362E] flex items-center gap-2">
+              <span>✈️</span>
+              <span>單趟出國旅程總覽</span>
+            </h2>
+            <p class="text-[11px] text-[#8C7D70] mt-0.5">跨月份統計每趟旅行總支出（不重複影響當月帳本）</p>
+          </div>
+          <span class="stamp-badge text-[9px] font-bold text-[#526B80] shrink-0" id="tripCountBadge">0 趟旅程</span>
+        </div>
+        <div id="tripSummaryList" class="space-y-2.5"></div>
+      </section>
     </div>
 
     <!-- ======================================================
@@ -667,28 +775,6 @@
           <div class="grid grid-cols-2 gap-2">
             <select id="searchCategoryFilter" onchange="renderSearchPage()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
               <option value="ALL">🏷️ 全部分類</option>
-              <optgroup label="── 支出分類 ──">
-                <option value="伙食">🍱 伙食</option>
-                <option value="交通">🚃 交通</option>
-                <option value="娛樂">🎡 娛樂</option>
-                <option value="購物">🛍️ 購物</option>
-                <option value="運動">🏃 運動</option>
-                <option value="保險">🛡️ 保險</option>
-                <option value="醫療">🏥 醫療</option>
-                <option value="包子">🐩 包子</option>
-                <option value="出國">✈️ 出國</option>
-                <option value="儲蓄">🐷 儲蓄</option>
-                <option value="家用">🏠 家用</option>
-                <option value="其他">✨ 其他</option>
-              </optgroup>
-              <optgroup label="── 收入分類 ──">
-                <option value="薪資">💼 薪資</option>
-                <option value="保險">🛡️ 保險</option>
-                <option value="回饋">🎁 回饋</option>
-                <option value="投資">📈 投資</option>
-                <option value="兼職">🌱 兼職</option>
-                <option value="其他">✨ 其他</option>
-              </optgroup>
             </select>
 
             <select id="searchPaymentFilter" onchange="renderSearchPage()" class="text-xs font-bold bg-[#FFFDF9] border border-[#E6DDD0] rounded-xl px-2.5 py-2 text-[#3E362E] focus:outline-none focus:ring-2 focus:ring-[#C8A98E]">
@@ -858,7 +944,7 @@
 
         <div>
           <label class="block text-xs font-bold text-[#8C7D70] mb-1.5">分類貼紙</label>
-          <div class="grid grid-cols-4 gap-1.5" id="editCategoryPills"></div>
+          <div class="flex flex-wrap gap-1.5" id="editCategoryPills"></div>
         </div>
 
         <div>
@@ -883,6 +969,17 @@
               </div>
               <span class="stamp-badge text-[9px] font-black text-[#3B7A57] shrink-0">Check OK</span>
             </label>
+          </div>
+
+          <div id="editTripTagWrapper" class="hidden mt-2 p-2.5 rounded-xl bg-[#F2F5F8] border border-[#829BB0]/60 space-y-1.5">
+            <label class="block text-[11px] font-bold text-[#3E362E]">🧳 單趟旅程標籤（日期＋國家）</label>
+            <input type="text" id="editTripTagInput" placeholder="例如：2026/11 日本東京"
+              class="w-full px-2.5 py-1.5 bg-[#FFFDF9] border border-[#D6E0E8] rounded-lg text-xs font-bold text-[#3E362E]">
+            <div id="editRecentTripPills" class="flex flex-wrap items-center gap-1"></div>
+            <div class="pt-1 border-t border-[#D6E0E8]">
+              <label class="block text-[10px] font-bold text-[#526B80] mb-1">📌 出國細項分類</label>
+              <div class="flex flex-wrap gap-1" id="editTripSubCategoryPills"></div>
+            </div>
           </div>
         </div>
 
@@ -931,37 +1028,16 @@
     const STORAGE_KEY = 'wendy_ledger_records_v1';
     const LEGACY_STORAGE_KEY = 'wendy_money_control_v2';
     const QUICK_NOTES_STORAGE_KEY = 'wendy_ledger_quick_notes_v1';
+    const CUSTOM_CATEGORIES_STORAGE_KEY = 'wendy_ledger_custom_categories_v1';
     const DEFAULT_QUICK_NOTES = ['早餐', '午餐', '晚餐', '日用品'];
 
-    // 可愛日系黑貴賓大頭插畫（包子專屬）
-    const BAOZI_DOG_SVG = `
-      <svg viewBox="0 0 64 64" class="w-6 h-6 inline-block" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="包子">
-        <circle cx="15" cy="30" r="8" fill="#2A2421"/>
-        <circle cx="13" cy="37" r="6.5" fill="#2A2421"/>
-        <circle cx="49" cy="30" r="8" fill="#2A2421"/>
-        <circle cx="51" cy="37" r="6.5" fill="#2A2421"/>
-        <circle cx="24" cy="14" r="7" fill="#362F2B"/>
-        <circle cx="32" cy="12" r="8" fill="#362F2B"/>
-        <circle cx="40" cy="14" r="7" fill="#362F2B"/>
-        <circle cx="18" cy="19" r="6.5" fill="#362F2B"/>
-        <circle cx="46" cy="19" r="6.5" fill="#362F2B"/>
-        <ellipse cx="32" cy="33" rx="16.5" ry="15.5" fill="#362F2B"/>
-        <ellipse cx="32" cy="39" rx="9" ry="7" fill="#463D38"/>
-        <circle cx="25.5" cy="30.5" r="2.7" fill="#181412"/>
-        <circle cx="24.6" cy="29.6" r="1" fill="#FFFDF9"/>
-        <circle cx="38.5" cy="30.5" r="2.7" fill="#181412"/>
-        <circle cx="37.6" cy="29.6" r="1" fill="#FFFDF9"/>
-        <ellipse cx="21" cy="35.5" rx="2.5" ry="1.5" fill="#E89384" opacity="0.75"/>
-        <ellipse cx="43" cy="35.5" rx="2.5" ry="1.5" fill="#E89384" opacity="0.75"/>
-        <ellipse cx="32" cy="36.5" rx="3" ry="2.1" fill="#181412"/>
-        <path d="M29 40.5 Q32 43 35 40.5" stroke="#181412" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M30.5 41.8 Q32 45 33.5 41.8 Z" fill="#E88378"/>
-      </svg>
-    `;
+    // 專屬「包子」迷你貴賓狗貼紙 SVG 圖示
+    const BAOZI_DOG_SVG = `<svg viewBox="0 0 24 24" class="w-4 h-4 inline-block shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="6.5" cy="10.5" r="3" fill="#C8A98E" stroke="#3E362E" stroke-width="1.5"/><circle cx="17.5" cy="10.5" r="3" fill="#C8A98E" stroke="#3E362E" stroke-width="1.5"/><circle cx="12" cy="12" r="6" fill="#F5EFE6" stroke="#3E362E" stroke-width="1.6"/><circle cx="10" cy="11.2" r="1" fill="#3E362E"/><circle cx="14" cy="11.2" r="1" fill="#3E362E"/><ellipse cx="12" cy="13.5" rx="1.4" ry="1" fill="#3E362E"/><path d="M10.5 15.2Q12 16.5 13.5 15.2" stroke="#3E362E" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 
-    // 12 項支出分類
-    const EXPENSE_CATEGORIES = [
+    // 13 項預設支出分類
+    const DEFAULT_EXPENSE_CATEGORIES = [
       { id: '伙食', label: '伙食', emoji: '🍱', stickerBg: 'bg-[#FAF1ED] text-[#9E5338] border-[#EBD5CC]', activeBg: 'bg-[#D98A6C] text-white border-[#D98A6C] shadow-xs', barColor: 'bg-[#D98A6C]' },
+      { id: '點心飲料', label: '點心飲料', emoji: '🧋', stickerBg: 'bg-[#FDF6EC] text-[#9A5B25] border-[#F0D9B5]', activeBg: 'bg-[#E09F5A] text-white border-[#E09F5A] shadow-xs', barColor: 'bg-[#E09F5A]' },
       { id: '交通', label: '交通', emoji: '🚃', stickerBg: 'bg-[#F2F5F8] text-[#526B80] border-[#D6E0E8]', activeBg: 'bg-[#829BB0] text-white border-[#829BB0] shadow-xs', barColor: 'bg-[#829BB0]' },
       { id: '娛樂', label: '娛樂', emoji: '🎡', stickerBg: 'bg-[#FBF7EE] text-[#8A6B2E] border-[#EBE0C9]', activeBg: 'bg-[#DFB768] text-[#3E362E] border-[#DFB768] shadow-xs', barColor: 'bg-[#DFB768]' },
       { id: '購物', label: '購物', emoji: '🛍️', stickerBg: 'bg-[#F6F1F5] text-[#7A5472] border-[#E3D5E0]', activeBg: 'bg-[#B48EAD] text-white border-[#B48EAD] shadow-xs', barColor: 'bg-[#B48EAD]' },
@@ -975,8 +1051,8 @@
       { id: '其他', label: '其他', emoji: '✨', stickerBg: 'bg-[#F5EFE6] text-[#6E645B] border-[#E6DDD0]', activeBg: 'bg-[#8C7D70] text-white border-[#8C7D70] shadow-xs', barColor: 'bg-[#8C7D70]' }
     ];
 
-    // 6 項收入分類
-    const INCOME_CATEGORIES = [
+    // 6 項預設收入分類
+    const DEFAULT_INCOME_CATEGORIES = [
       { id: '薪資', label: '薪資', emoji: '💼', stickerBg: 'bg-[#F3F6F2] text-[#3B7A57] border-[#D4DFD1]', activeBg: 'bg-[#3B7A57] text-white border-[#3B7A57] shadow-xs', barColor: 'bg-[#3B7A57]' },
       { id: '保險', label: '保險', emoji: '🛡️', stickerBg: 'bg-[#F1F7F6] text-[#3F6B63] border-[#CFE0DD]', activeBg: 'bg-[#7BA69E] text-white border-[#7BA69E] shadow-xs', barColor: 'bg-[#7BA69E]' },
       { id: '回饋', label: '回饋', emoji: '🎁', stickerBg: 'bg-[#FBF7EE] text-[#8A6B2E] border-[#EBE0C9]', activeBg: 'bg-[#DFB768] text-[#3E362E] border-[#DFB768] shadow-xs', barColor: 'bg-[#DFB768]' },
@@ -985,47 +1061,116 @@
       { id: '其他', label: '其他', emoji: '✨', stickerBg: 'bg-[#F5EFE6] text-[#6E645B] border-[#E6DDD0]', activeBg: 'bg-[#8C7D70] text-white border-[#8C7D70] shadow-xs', barColor: 'bg-[#8C7D70]' }
     ];
 
-    // 支出支付方式：現金、薪資扣除、玉山卡、台新卡、其他
+    // 自訂新增貼紙的日系手帳色票循環
+    const CUSTOM_STICKER_PALETTES = [
+      { stickerBg: 'bg-[#FAF1ED] text-[#9E5338] border-[#EBD5CC]', activeBg: 'bg-[#D98A6C] text-white border-[#D98A6C] shadow-xs', barColor: 'bg-[#D98A6C]' },
+      { stickerBg: 'bg-[#F3F6F2] text-[#4A6147] border-[#D4DFD1]', activeBg: 'bg-[#8FA88B] text-white border-[#8FA88B] shadow-xs', barColor: 'bg-[#8FA88B]' },
+      { stickerBg: 'bg-[#FBF7EE] text-[#8A6B2E] border-[#EBE0C9]', activeBg: 'bg-[#DFB768] text-[#3E362E] border-[#DFB768] shadow-xs', barColor: 'bg-[#DFB768]' },
+      { stickerBg: 'bg-[#F2F5F8] text-[#526B80] border-[#D6E0E8]', activeBg: 'bg-[#829BB0] text-white border-[#829BB0] shadow-xs', barColor: 'bg-[#829BB0]' },
+      { stickerBg: 'bg-[#F6F1F5] text-[#7A5472] border-[#E3D5E0]', activeBg: 'bg-[#B48EAD] text-white border-[#B48EAD] shadow-xs', barColor: 'bg-[#B48EAD]' },
+      { stickerBg: 'bg-[#F1F7F6] text-[#3F6B63] border-[#CFE0DD]', activeBg: 'bg-[#7BA69E] text-white border-[#7BA69E] shadow-xs', barColor: 'bg-[#7BA69E]' }
+    ];
+
+    let EXPENSE_CATEGORIES = DEFAULT_EXPENSE_CATEGORIES.map(c => ({ ...c }));
+    let INCOME_CATEGORIES = DEFAULT_INCOME_CATEGORIES.map(c => ({ ...c }));
+
     const EXPENSE_PAYMENTS = [
       { id: '現金', label: '現金', emoji: '💵', activeClass: 'bg-[#DFB768] text-[#3E362E] border-[#DFB768] shadow-xs' },
       { id: '薪資扣除', label: '薪資扣除', emoji: '💼', activeClass: 'bg-[#7BA69E] text-white border-[#7BA69E] shadow-xs' },
       { id: '玉山卡', label: '玉山卡', emoji: '🌿', activeClass: 'bg-[#8FA88B] text-white border-[#8FA88B] shadow-xs' },
       { id: '台新卡', label: '台新卡', emoji: '🍑', activeClass: 'bg-[#D98A6C] text-white border-[#D98A6C] shadow-xs' },
-      { id: '其他卡', label: '其他', emoji: '💳', activeClass: 'bg-[#829BB0] text-white border-[#829BB0] shadow-xs' }
+      { id: '其他卡', label: '其他卡', emoji: '💳', activeClass: 'bg-[#829BB0] text-white border-[#829BB0] shadow-xs' }
     ];
 
-    // 入帳方式：現金、玉山卡、台新卡、其他
     const INCOME_PAYMENTS = [
       { id: '現金', label: '現金', emoji: '💵', activeClass: 'bg-[#DFB768] text-[#3E362E] border-[#DFB768] shadow-xs' },
-      { id: '玉山卡', label: '玉山卡', emoji: '🌿', activeClass: 'bg-[#8FA88B] text-white border-[#8FA88B] shadow-xs' },
-      { id: '台新卡', label: '台新卡', emoji: '🍑', activeClass: 'bg-[#D98A6C] text-white border-[#D98A6C] shadow-xs' },
+      { id: '銀行轉帳', label: '銀行轉帳', emoji: '🏦', activeClass: 'bg-[#8FA88B] text-white border-[#8FA88B] shadow-xs' },
+      { id: '信用卡回饋', label: '信用卡回饋', emoji: '🎁', activeClass: 'bg-[#D98A6C] text-white border-[#D98A6C] shadow-xs' },
       { id: '其他', label: '其他', emoji: '✨', activeClass: 'bg-[#829BB0] text-white border-[#829BB0] shadow-xs' }
     ];
 
+    const TRIP_SUB_CATEGORIES = [
+      { id: '機票', label: '機票', emoji: '🛫', barColor: 'bg-[#6E879C]', badgeBg: 'bg-[#E6EEF4] text-[#3E586E] border-[#C6D5E1]' },
+      { id: '住宿', label: '住宿', emoji: '🏨', barColor: 'bg-[#8FA88B]', badgeBg: 'bg-[#EBF2EA] text-[#3E583B] border-[#C9DBC6]' },
+      { id: '吃吃喝喝', label: '吃吃喝喝', emoji: '🍜', barColor: 'bg-[#D98A6C]', badgeBg: 'bg-[#F8EBE6] text-[#8E482E] border-[#E7C9BE]' },
+      { id: '當地交通', label: '當地交通', emoji: '🚃', barColor: 'bg-[#DFB768]', badgeBg: 'bg-[#F9F1DF] text-[#7D5E22] border-[#E7D4A8]' },
+      { id: '購物', label: '購物', emoji: '🛍️', barColor: 'bg-[#B48EAD]', badgeBg: 'bg-[#F2E9F0] text-[#6B4A64] border-[#DEC9DA]' },
+      { id: '其他', label: '其他', emoji: '✨', barColor: 'bg-[#9E9388]', badgeBg: 'bg-[#EFECE8] text-[#5C534A] border-[#D8D0C6]' }
+    ];
+
+    // 應用程式狀態
     let records = [];
     let currentTab = 'record';
     let entryType = 'expense';
-    let selectedCategory = EXPENSE_CATEGORIES[0].id;
-    let selectedPayment = EXPENSE_PAYMENTS[0].id;
-    let editEntryType = 'expense';
-    let editCategory = EXPENSE_CATEGORIES[0].id;
-    let editPayment = EXPENSE_PAYMENTS[0].id;
-    let cycleOffset = 0;
-    let chartMode = 'expense';
+    let selectedCategory = '伙食';
+    let selectedPayment = '現金';
+    let selectedTripSubCategory = '機票';
+    let cycleOffset = 0; // 0 = 本期, -1 = 上期, 1 = 下期
+    let chartMode = 'expense'; // 'expense' | 'income'
     let chartRangeMode = 'cycle'; // 'day' | 'week' | 'cycle'
-    let searchAllHistory = true;
-    let searchTargetBookKey = '';
+    let searchBookMode = 'ALL'; // 'ALL' | 'TARGET'
+
+    let editEntryType = 'expense';
+    let editSelectedCategory = '伙食';
+    let editSelectedPayment = '現金';
+    let editSelectedTripSubCategory = '機票';
     let quickNotes = [...DEFAULT_QUICK_NOTES];
     let isEditingQuickNotes = false;
+    let isEditingCategories = false;
     let ledgerFlatView = false;
     let expandedLedgerGroups = new Set();
+    let expandedTripGroups = new Set();
+    let lastUsedTripTag = '';
+
     // ==========================================
-    // 2. 初始化與資料載入
+    // 2. 初始化與 PWA 設定
     // ==========================================
     let deferredInstallPrompt = null;
 
+    function initPWA() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#FAF6F0"/><rect x="28" y="20" width="72" height="88" rx="14" fill="#FFFDF9" stroke="#3E362E" stroke-width="6"/><rect x="28" y="20" width="18" height="88" rx="6" fill="#8FA88B" stroke="#3E362E" stroke-width="6"/><circle cx="88" cy="92" r="16" fill="#DFB768" stroke="#3E362E" stroke-width="5"/><text x="88" y="99" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="20" fill="#3E362E">$</text></svg>`;
+        const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+        const touchLink = document.getElementById('appleTouchIconLink');
+        if (touchLink) touchLink.href = iconDataUrl;
+
+        const manifest = {
+          name: '溫蒂帳本｜日系手帳記帳',
+          short_name: '溫蒂帳本',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FAF6F0',
+          theme_color: '#FAF6F0',
+          icons: [{ src: iconDataUrl, sizes: '128x128', type: 'image/svg+xml' }]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const statusEl = document.getElementById('pwaStatusText');
+          if (statusEl) statusEl.textContent = '點擊右側按鈕即可將溫蒂帳本安裝到桌面';
+        });
+      } catch (e) {}
+    }
+
+    function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.finally(() => {
+          deferredInstallPrompt = null;
+        });
+      } else {
+        showToast('請使用瀏覽器選單「加入主畫面」即可安裝成 App 唷！', 'info');
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       initPWA();
+      loadCustomCategories();
+      populateSearchCategoryFilter();
       setTodayInput();
       renderFormPills();
       loadRecords();
@@ -1039,215 +1184,333 @@
     });
 
     // ==========================================
-    // 2.5 PWA 動態 Manifest、App 圖示與離線 Service Worker
+    // 3. 日期、結帳週期與民國年帳本工具
     // ==========================================
-    function initPWA() {
-      // 1. 生成手帳專屬 SVG App 圖示 (192x192 & 512x512)
-      const iconSvg = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-          <rect width="512" height="512" rx="112" fill="#FAF6F0"/>
-          <rect x="116" y="76" width="296" height="360" rx="48" fill="#C8A98E"/>
-          <rect x="98" y="66" width="296" height="360" rx="48" fill="#FFFDF9" stroke="#3E362E" stroke-width="20"/>
-          <rect x="98" y="66" width="68" height="360" rx="24" fill="#8FA88B" stroke="#3E362E" stroke-width="20"/>
-          <rect x="204" y="128" width="146" height="84" rx="20" fill="#FBF7EE" stroke="#C8A98E" stroke-width="14"/>
-          <line x1="230" y1="170" x2="324" y2="170" stroke="#3E362E" stroke-width="16" stroke-linecap="round"/>
-          <line x1="204" y1="260" x2="346" y2="260" stroke="#D8CEC0" stroke-width="18" stroke-linecap="round"/>
-          <line x1="204" y1="314" x2="308" y2="314" stroke="#D8CEC0" stroke-width="18" stroke-linecap="round"/>
-          <circle cx="356" cy="356" r="60" fill="#DFB768" stroke="#3E362E" stroke-width="18"/>
-          <text x="356" y="382" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="80" fill="#3E362E">$</text>
-        </svg>
-      `.trim();
-      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-
-      const appleIconEl = document.getElementById('appleTouchIconLink');
-      if (appleIconEl) appleIconEl.href = iconDataUrl;
-
-      // 2. 動態建立 Web App Manifest
-      try {
-        const startUrl = window.location.protocol.startsWith('http')
-          ? window.location.href.split('#')[0]
-          : './wendy-ledger.html';
-
-        const manifestObj = {
-          name: '溫蒂帳本｜日系手帳記帳',
-          short_name: '溫蒂帳本',
-          description: '日系手帳風格個人記帳本，支援雙卡結帳週期、民國年月份帳本與跨月搜尋。',
-          start_url: startUrl,
-          scope: './',
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#FAF6F0',
-          theme_color: '#FAF6F0',
-          icons: [
-            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        const manifestLink = document.getElementById('pwaManifestLink');
-        if (manifestLink) manifestLink.href = manifestUrl;
-      } catch (e) {
-        console.warn('Manifest 建立略過:', e);
-      }
-
-      // 3. 註冊離線快取 Service Worker（需在 HTTPS 或 localhost 環境下生效）
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        const swCode = `
-          const CACHE_NAME = 'wendy-ledger-pwa-v1';
-          const CORE_ASSETS = [
-            self.location.href,
-            'https://cdn.tailwindcss.com',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
-          ];
-
-          self.addEventListener('install', (event) => {
-            event.waitUntil(
-              caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
-            );
-            self.skipWaiting();
-          });
-
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(
-              caches.keys().then((keys) =>
-                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-              )
-            );
-            self.clients.claim();
-          });
-
-          self.addEventListener('fetch', (event) => {
-            if (event.request.method !== 'GET') return;
-            event.respondWith(
-              caches.match(event.request).then((cached) => {
-                const networkFetch = fetch(event.request)
-                  .then((response) => {
-                    if (response && response.status === 200) {
-                      const copy = response.clone();
-                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-                    }
-                    return response;
-                  })
-                  .catch(() => cached);
-                return cached || networkFetch;
-              })
-            );
-          });
-        `;
-        try {
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (e) {}
-      }
-
-      // 4. 監聽瀏覽器原生安裝事件與是否已處於獨立 App 模式
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-      const statusEl = document.getElementById('pwaStatusText');
-      const installBtn = document.getElementById('pwaInstallBtn');
-
-      if (isStandalone && statusEl && installBtn) {
-        statusEl.textContent = '✅ 目前已以獨立 App 模式運行中';
-        installBtn.textContent = '已安裝';
-        installBtn.disabled = true;
-        installBtn.classList.add('opacity-50', 'cursor-not-allowed');
-      }
-
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        if (statusEl) statusEl.textContent = '✨ 可一鍵安裝到手機主畫面或電腦桌面';
-      });
-
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        if (statusEl) statusEl.textContent = '✅ 已成功安裝為獨立應用程式！';
-        if (installBtn) {
-          installBtn.textContent = '已安裝';
-          installBtn.disabled = true;
-          installBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        }
-        showStampToast('溫蒂帳本 App 安裝完成', 'income');
-      });
+    function formatDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
-    async function triggerPwaInstall() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') {
-          deferredInstallPrompt = null;
-        }
-        return;
+    function parseDateStr(str) {
+      if (!str) return new Date();
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function formatShortMD(d) {
+      return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // 取得指定結算日的週期起訖日（例如 startDay=5 -> 每月5日~隔月4日；startDay=29 -> 29日~隔月28日；startDay=8 -> 8日~隔月7日）
+    function getCycleRange(startDay, offset = 0, refDate = new Date()) {
+      const y = refDate.getFullYear();
+      const m = refDate.getMonth();
+      const d = refDate.getDate();
+
+      let baseMonth = d >= startDay ? m : m - 1;
+      baseMonth += offset;
+
+      const start = new Date(y, baseMonth, startDay, 0, 0, 0, 0);
+      const end = new Date(y, baseMonth + 1, startDay - 1, 23, 59, 59, 999);
+      return { start, end };
+    }
+
+    // 取得一筆紀錄在該通路結算上的有效歸屬日期（若勾選順延下期則往後推1個月）
+    function getEffectiveRecordDate(rec) {
+      const base = parseDateStr(rec.date);
+      if (rec.deferNextCycle) {
+        return new Date(base.getFullYear(), base.getMonth() + 1, base.getDate());
+      }
+      return base;
+    }
+
+    function isRecordInCycle(rec, startDay, offset = 0, refDate = new Date()) {
+      const { start, end } = getCycleRange(startDay, offset, refDate);
+      const eff = getEffectiveRecordDate(rec);
+      return eff >= start && eff <= end;
+    }
+
+    // 取得預設民國年月份帳本 key (YYYY-MM)
+    function getDefaultBookKeyForDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = dateObj.getMonth();
+      const d = dateObj.getDate();
+      const target = d >= 5 ? new Date(y, m, 1) : new Date(y, m - 1, 1);
+      return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    // 依通路結帳週期與順延下期計算歸屬帳本 key (YYYY-MM)
+    function getDefaultBookKeyForRecord(rec) {
+      if (rec.settledBook) return rec.settledBook;
+      const base = parseDateStr(rec.date);
+      const y = base.getFullYear();
+      const m = base.getMonth();
+      const d = base.getDate();
+      const pay = rec.payment || '';
+
+      let target;
+      if (pay === '玉山卡') {
+        // 玉山卡每月29日起算下一期 (29~28結帳)
+        target = d >= 29 ? new Date(y, m + 1, 1) : new Date(y, m, 1);
+      } else if (pay === '台新卡') {
+        // 台新卡每月8日起算當期 (8~7結帳)
+        target = d >= 8 ? new Date(y, m, 1) : new Date(y, m - 1, 1);
+      } else {
+        // 現金與其他通路每月5日起算當期 (5~4週期)
+        target = d >= 5 ? new Date(y, m, 1) : new Date(y, m - 1, 1);
       }
 
-      // 若為 iOS Safari 或尚未觸發原生安裝提示，顯示圖文引導視窗
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      const guideText = isIOS
-        ? '請點擊 Safari 下方工具列的「分享」圖示（方框向上箭頭），往下滑選擇「加入主畫面」，就能像原生 App 一樣全螢幕開啟溫蒂帳本！'
-        : '請將此網頁部署到 HTTPS 空間（如 GitHub Pages / Netlify / Vercel）後，點擊瀏覽器右上角選單的「安裝應用程式 / 加入主畫面」即可建立獨立 App 圖示（注意：直接雙擊本機 file:// 檔案時，瀏覽器基於安全限制不會啟動離線安裝）。';
+      if (rec.deferNextCycle) {
+        target = new Date(target.getFullYear(), target.getMonth() + 1, 1);
+      }
+      return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}`;
+    }
 
-      openConfirmModal('📲 如何將溫蒂帳本加入主畫面？', guideText, () => {});
+    function formatRocBookName(bookKey) {
+      if (!bookKey || !bookKey.includes('-')) return '未分類帳本';
+      const [y, m] = bookKey.split('-').map(Number);
+      const rocYear = y - 1911;
+      return `${rocYear}年${String(m).padStart(2, '0')}月帳本`;
+    }
+
+    function parseRocBookNameToKey(str) {
+      if (!str) return '';
+      const match = String(str).match(/(\d+)\s*年\s*(\d+)\s*月/);
+      if (match) {
+        const y = Number(match[1]) + 1911;
+        const m = String(Number(match[2])).padStart(2, '0');
+        return `${y}-${m}`;
+      }
+      if (/^\d{4}-\d{2}$/.test(str.trim())) return str.trim();
+      return '';
+    }
+
+    function getCategoryMeta(catId, type = 'expense') {
+      const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const found = list.find(c => c.id === catId || c.label === catId);
+      if (found) return found;
+      const otherList = type === 'income' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      const fallback = otherList.find(c => c.id === catId || c.label === catId);
+      if (fallback) return fallback;
+      return {
+        id: catId || '其他',
+        label: catId || '其他',
+        emoji: '✨',
+        stickerBg: 'bg-[#F5EFE6] text-[#6E645B] border-[#E6DDD0]',
+        activeBg: 'bg-[#8C7D70] text-white border-[#8C7D70]',
+        barColor: 'bg-[#8C7D70]'
+      };
+    }
+
+    function renderCategoryIcon(cat, sizeClass = 'text-sm') {
+      if (cat && cat.svgIcon) return cat.svgIcon;
+      return `<span class="${sizeClass} leading-none">${(cat && cat.emoji) || '✨'}</span>`;
+    }
+
+    // ==========================================
+    // 4. 分頁切換與表單互動
+    // ==========================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      const tabs = ['record', 'overview', 'ledger', 'search', 'settings'];
+      tabs.forEach(t => {
+        const page = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (page) {
+          if (t === tabName) page.classList.remove('hidden');
+          else page.classList.add('hidden');
+        }
+        if (nav) {
+          if (t === tabName) {
+            nav.className = 'tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-[#F5EFE6] text-[#3E362E] font-bold transition';
+          } else {
+            nav.className = 'tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition';
+          }
+        }
+      });
+
+      if (tabName === 'overview') renderOverview();
+      if (tabName === 'ledger') {
+        populateBookMonthSelect();
+        renderLedger();
+      }
+      if (tabName === 'search') {
+        populateSearchTargetBookSelect();
+        renderSearchPage();
+      }
     }
 
     function setTodayInput() {
-      setQuickDateOffset(0);
+      const input = document.getElementById('dateInput');
+      if (input) input.value = formatDateStr(new Date());
     }
 
     function setQuickDateOffset(daysOffset) {
-      const dateEl = document.getElementById('dateInput');
-      if (!dateEl) return;
       const d = new Date();
       d.setDate(d.getDate() + daysOffset);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      dateEl.value = `${yyyy}-${mm}-${dd}`;
+      const input = document.getElementById('dateInput');
+      if (input) input.value = formatDateStr(d);
     }
 
-    function renderCategoryIcon(catObj, sizeClass = 'text-base') {
-      if (catObj && catObj.svgIcon) {
-        return `<span class="inline-flex items-center justify-center leading-none">${catObj.svgIcon}</span>`;
+    function clearAmountInput() {
+      const input = document.getElementById('amountInput');
+      if (input) {
+        input.value = '';
+        input.focus();
       }
-      return `<span class="${sizeClass} leading-none">${(catObj && catObj.emoji) || '✨'}</span>`;
     }
 
     function setEntryType(type) {
       entryType = type;
       const expBtn = document.getElementById('typeExpenseBtn');
       const incBtn = document.getElementById('typeIncomeBtn');
-      const titleEl = document.getElementById('formTitleText');
-      const badgeEl = document.getElementById('formBadgeText');
-      const dateLbl = document.getElementById('dateFieldLabel');
-      const amtLbl = document.getElementById('amountFieldLabel');
-      const catLbl = document.getElementById('categoryFieldLabel');
-      const payLbl = document.getElementById('paymentFieldLabel');
+      const titleText = document.getElementById('formTitleText');
+      const badgeText = document.getElementById('formBadgeText');
+      const dateLabel = document.getElementById('dateFieldLabel');
+      const amountLabel = document.getElementById('amountFieldLabel');
+      const catLabel = document.getElementById('categoryFieldLabel');
+      const payLabel = document.getElementById('paymentFieldLabel');
 
       if (type === 'expense') {
         expBtn.className = 'py-2 rounded-xl text-xs font-bold bg-[#3E362E] text-[#FFFDF9] shadow-2xs transition flex items-center justify-center gap-1.5';
         incBtn.className = 'py-2 rounded-xl text-xs font-bold text-[#8C7D70] hover:text-[#3E362E] transition flex items-center justify-center gap-1.5';
-        titleEl.textContent = '寫下今天的開銷';
-        badgeEl.textContent = 'EXPENSE';
-        dateLbl.textContent = '消費日期';
-        amtLbl.textContent = '消費金額 (TWD)';
-        catLbl.textContent = '支出分類貼紙';
-        payLbl.textContent = '支付方式';
+        titleText.textContent = '寫下今天的開銷';
+        badgeText.textContent = 'EXPENSE';
+        dateLabel.textContent = '消費日期';
+        amountLabel.textContent = '消費金額 (TWD)';
+        catLabel.textContent = '支出分類貼紙';
+        payLabel.textContent = '支付方式';
         selectedCategory = EXPENSE_CATEGORIES[0].id;
         selectedPayment = EXPENSE_PAYMENTS[0].id;
       } else {
         incBtn.className = 'py-2 rounded-xl text-xs font-bold bg-[#3B7A57] text-[#FFFDF9] shadow-2xs transition flex items-center justify-center gap-1.5';
         expBtn.className = 'py-2 rounded-xl text-xs font-bold text-[#8C7D70] hover:text-[#3E362E] transition flex items-center justify-center gap-1.5';
-        titleEl.textContent = '記錄一筆新收入';
-        badgeEl.textContent = 'INCOME';
-        dateLbl.textContent = '入帳日期';
-        amtLbl.textContent = '收入金額 (TWD)';
-        catLbl.textContent = '收入分類貼紙';
-        payLbl.textContent = '入帳方式';
+        titleText.textContent = '記錄一筆收入進帳';
+        badgeText.textContent = 'INCOME';
+        dateLabel.textContent = '入帳日期';
+        amountLabel.textContent = '收入金額 (TWD)';
+        catLabel.textContent = '收入分類貼紙';
+        payLabel.textContent = '入帳方式';
         selectedCategory = INCOME_CATEGORIES[0].id;
         selectedPayment = INCOME_PAYMENTS[0].id;
       }
       renderFormPills();
+    }
+
+    function selectCategory(catId) {
+      selectedCategory = catId;
+      renderFormPills();
+    }
+
+    function selectPayment(payId) {
+      selectedPayment = payId;
+      renderFormPills();
+    }
+
+    function updateDeferCycleVisibility() {
+      const wrap = document.getElementById('deferCycleWrapper');
+      const checkbox = document.getElementById('deferCycleInput');
+      if (!wrap) return;
+      const canDefer = entryType === 'expense' && ['玉山卡', '台新卡', '其他卡', '薪資扣除'].includes(selectedPayment);
+      if (canDefer) {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+        if (checkbox) checkbox.checked = false;
+      }
+    }
+
+    function getAllExistingTripTags() {
+      const tags = [];
+      const seen = new Set();
+      if (lastUsedTripTag && lastUsedTripTag.trim()) {
+        seen.add(lastUsedTripTag.trim());
+        tags.push(lastUsedTripTag.trim());
+      }
+      records.forEach(r => {
+        const t = (r.tripTag || '').trim();
+        if (t && !seen.has(t)) {
+          seen.add(t);
+          tags.push(t);
+        }
+      });
+      return tags;
+    }
+
+    function applyTripTag(tag) {
+      const input = document.getElementById('tripTagInput');
+      if (input) {
+        input.value = tag;
+        input.focus();
+      }
+    }
+
+    function applyEditTripTag(tag) {
+      const input = document.getElementById('editTripTagInput');
+      if (input) {
+        input.value = tag;
+        input.focus();
+      }
+    }
+
+    function selectTripSubCategory(subId) {
+      selectedTripSubCategory = subId;
+      renderTripSubCategoryPills();
+    }
+
+    function renderTripSubCategoryPills() {
+      const wrap = document.getElementById('tripSubCategoryPills');
+      if (!wrap) return;
+      wrap.innerHTML = TRIP_SUB_CATEGORIES.map(sub => {
+        const isSel = selectedTripSubCategory === sub.id;
+        return `
+          <button type="button" onclick="selectTripSubCategory('${sub.id}')"
+            class="sticker-btn py-1 px-2.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap ${
+              isSel ? 'bg-[#3E362E] text-[#FFFDF9] border-[#3E362E] shadow-2xs' : 'bg-[#FFFDF9] text-[#3E362E] border-[#D6E0E8] hover:bg-[#E6EEF4]'
+            }">
+            <span class="text-xs leading-none">${sub.emoji}</span>
+            <span>${sub.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateTripTagVisibility() {
+      const wrap = document.getElementById('tripTagWrapper');
+      const input = document.getElementById('tripTagInput');
+      const pillsEl = document.getElementById('recentTripPills');
+      if (!wrap) return;
+
+      const isTrip = entryType === 'expense' && selectedCategory === '出國';
+      if (isTrip) {
+        wrap.classList.remove('hidden');
+        renderTripSubCategoryPills();
+        const existingTags = getAllExistingTripTags();
+        if (input && !input.value.trim()) {
+          if (existingTags.length > 0) {
+            input.value = existingTags[0];
+          } else {
+            const dateStr = document.getElementById('dateInput')?.value || formatDateStr(new Date());
+            input.value = `${dateStr.slice(0, 7).replace('-', '/')} `;
+          }
+        }
+        if (pillsEl) {
+          if (existingTags.length > 0) {
+            pillsEl.innerHTML = `<span class="text-[10px] font-bold text-[#526B80]">快速套用：</span>` + existingTags.slice(0, 6).map(t => `
+              <button type="button" onclick="applyTripTag('${escapeHtml(t)}')"
+                class="sticker-btn px-2 py-0.5 rounded-lg bg-[#FFFDF9] hover:bg-[#E6EEF4] border border-[#C6D5E1] text-[10px] font-bold text-[#3E362E]">
+                ✈️ ${escapeHtml(t)}
+              </button>
+            `).join('');
+          } else {
+            pillsEl.innerHTML = `<span class="text-[10px] text-[#526B80]">💡 填上「年/月 國家」后，同趟機票、住宿、購物會自動跨月加總！</span>`;
+          }
+        }
+      } else {
+        wrap.classList.add('hidden');
+      }
     }
 
     function renderFormPills() {
@@ -1258,19 +1521,34 @@
       const cats = entryType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
       const pays = entryType === 'expense' ? EXPENSE_PAYMENTS : INCOME_PAYMENTS;
 
-      catContainer.className = entryType === 'expense'
-        ? 'grid grid-cols-4 gap-1.5 sm:gap-2'
-        : 'grid grid-cols-3 gap-1.5 sm:gap-2';
+      catContainer.className = 'flex flex-wrap gap-1.5';
 
-      catContainer.innerHTML = cats.map(c => {
+      catContainer.innerHTML = cats.map((c, idx) => {
         const isSelected = selectedCategory === c.id;
+        if (isEditingCategories) {
+          return `
+            <div data-cat-idx="${idx}"
+              onpointerdown="startCategoryDrag(event, ${idx})"
+              class="cat-draggable py-1.5 px-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1 relative cursor-grab active:cursor-grabbing select-none touch-none transition-transform duration-150 ${
+                isSelected ? c.activeBg : c.stickerBg
+              }">
+              <button type="button" onpointerdown="event.stopPropagation()" onclick="removeCustomCategory(${idx})" title="刪除此貼紙"
+                class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#D98A6C] text-white text-[10px] font-black flex items-center justify-center shadow-2xs leading-none z-10">
+                ×
+              </button>
+              <span class="text-[10px] opacity-55 leading-none">⋮⋮</span>
+              ${renderCategoryIcon(c, 'text-xs')}
+              <span>${escapeHtml(c.label)}</span>
+            </div>
+          `;
+        }
         return `
           <button type="button" onclick="selectCategory('${c.id}')"
-            class="sticker-btn py-2 px-1.5 rounded-2xl border text-xs font-bold flex flex-col items-center justify-center gap-1 ${
+            class="sticker-btn py-1.5 px-2.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap ${
               isSelected ? c.activeBg : c.stickerBg
             }">
-            ${renderCategoryIcon(c, 'text-base')}
-            <span>${c.label}</span>
+            ${renderCategoryIcon(c, 'text-xs')}
+            <span>${escapeHtml(c.label)}</span>
           </button>
         `;
       }).join('');
@@ -1293,30 +1571,18 @@
       }).join('');
 
       updateDeferCycleVisibility();
+      updateTripTagVisibility();
     }
 
-    function selectCategory(id) {
-      selectedCategory = id;
-      renderFormPills();
-    }
-
-    function selectPayment(id) {
-      selectedPayment = id;
-      renderFormPills();
-    }
-
+    // 快填備註小貼紙管理
     function loadQuickNotes() {
       try {
         const raw = localStorage.getItem(QUICK_NOTES_STORAGE_KEY);
-        if (raw !== null) {
+        if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            quickNotes = parsed;
-            return;
-          }
+          if (Array.isArray(parsed) && parsed.length > 0) quickNotes = parsed;
         }
       } catch (e) {}
-      quickNotes = [...DEFAULT_QUICK_NOTES];
     }
 
     function saveQuickNotes() {
@@ -1325,31 +1591,11 @@
       } catch (e) {}
     }
 
-    // 單行備註快填小貼紙（純手改自訂版）
-    function renderQuickNotePills() {
-      const container = document.getElementById('quickNotePills');
-      if (!container) return;
-
-      const fixedHtml = quickNotes.map(txt => `
-        <button type="button" onclick="applyQuickNote('${escapeHtml(txt).replace(/'/g, "\\'")}')"
-          class="sticker-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-xl bg-[#FAF6F0] hover:bg-[#F5EFE6] border border-[#E6DDD0] text-[11px] font-bold text-[#3E362E]">
-          ${escapeHtml(txt)}
-        </button>
-      `).join('');
-
-      const editToggleBtn = `
-        <button type="button" onclick="toggleQuickNoteEditor()"
-          class="sticker-btn shrink-0 whitespace-nowrap px-2 py-1 rounded-xl border text-[10px] font-bold transition ${
-            isEditingQuickNotes
-              ? 'bg-[#3E362E] text-[#FFFDF9] border-[#3E362E]'
-              : 'bg-[#FBF7EE] text-[#8A6B2E] border-[#DFB768]/80 hover:bg-[#F5EFE6]'
-          }">
-          ${isEditingQuickNotes ? '完成' : '✏️ 手改'}
-        </button>
-      `;
-
-      container.innerHTML = `<span class="text-[10px] font-bold text-[#8C7D70] shrink-0 whitespace-nowrap">快填：</span>${fixedHtml}${editToggleBtn}`;
-      renderQuickNoteEditorTags();
+    function applyQuickNote(text) {
+      const noteInput = document.getElementById('noteInput');
+      if (!noteInput) return;
+      noteInput.value = noteInput.value ? `${noteInput.value} ${text}` : text;
+      noteInput.focus();
     }
 
     function toggleQuickNoteEditor() {
@@ -1360,21 +1606,6 @@
         else editor.classList.add('hidden');
       }
       renderQuickNotePills();
-    }
-
-    function renderQuickNoteEditorTags() {
-      const tagsEl = document.getElementById('quickNoteEditorTags');
-      if (!tagsEl) return;
-      if (quickNotes.length === 0) {
-        tagsEl.innerHTML = `<span class="text-[11px] text-[#8C7D70]">目前沒有快填貼紙，在下方輸入新增吧！</span>`;
-        return;
-      }
-      tagsEl.innerHTML = quickNotes.map((txt, idx) => `
-        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#FFFDF9] border border-[#D8CEC0] text-xs font-bold text-[#3E362E]">
-          <span>${escapeHtml(txt)}</span>
-          <button type="button" onclick="removeCustomQuickNote(${idx})" class="text-[#8C7D70] hover:text-[#D98A6C] ml-0.5 font-black" title="移除">×</button>
-        </span>
-      `).join('');
     }
 
     function addCustomQuickNote() {
@@ -1390,8 +1621,8 @@
       renderQuickNotePills();
     }
 
-    function removeCustomQuickNote(index) {
-      quickNotes.splice(index, 1);
+    function removeQuickNote(idx) {
+      quickNotes.splice(idx, 1);
       saveQuickNotes();
       renderQuickNotePills();
     }
@@ -1402,41 +1633,303 @@
       renderQuickNotePills();
     }
 
-    function applyQuickNote(text) {
-      const noteInput = document.getElementById('noteInput');
-      if (!noteInput) return;
-      noteInput.value = text;
-      noteInput.focus();
-    }
-
-    function updateDeferCycleVisibility() {
-      const wrapper = document.getElementById('deferCycleWrapper');
-      const checkbox = document.getElementById('deferCycleInput');
-      if (!wrapper || !checkbox) return;
-      if (entryType === 'expense' && (selectedPayment === '玉山卡' || selectedPayment === '台新卡' || selectedPayment === '薪資扣除' || selectedPayment === '其他卡')) {
-        wrapper.classList.remove('hidden');
-      } else {
-        wrapper.classList.add('hidden');
-        checkbox.checked = false;
+    function renderQuickNotePills() {
+      const container = document.getElementById('quickNotePills');
+      const editorTags = document.getElementById('quickNoteEditorTags');
+      if (container) {
+        container.innerHTML = quickNotes.map(n => `
+          <button type="button" onclick="applyQuickNote('${escapeHtml(n)}')"
+            class="sticker-btn shrink-0 px-2.5 py-1 rounded-lg bg-[#FAF6F0] hover:bg-[#F5EFE6] border border-[#E6DDD0] text-[11px] font-bold text-[#8C7D70] hover:text-[#3E362E]">
+            +${escapeHtml(n)}
+          </button>
+        `).join('') + `
+          <button type="button" onclick="toggleQuickNoteEditor()"
+            class="sticker-btn shrink-0 px-2 py-1 rounded-lg bg-[#FBF7EE] border border-[#DFB768]/70 text-[10px] font-bold text-[#8A6B2E]">
+            ${isEditingQuickNotes ? '完成' : '✏️'}
+          </button>
+        `;
+      }
+      if (editorTags) {
+        editorTags.innerHTML = quickNotes.map((n, idx) => `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFFDF9] border border-[#E6DDD0] text-xs font-bold text-[#3E362E]">
+            ${escapeHtml(n)}
+            <button type="button" onclick="removeQuickNote(${idx})" class="text-[#D98A6C] hover:text-[#9E5338] font-black ml-0.5">×</button>
+          </span>
+        `).join('');
       }
     }
 
-    function clearAmountInput() {
-      document.getElementById('amountInput').value = '';
+    // 自訂分類貼紙管理
+    function loadCustomCategories() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_CATEGORIES_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.expense) && parsed.expense.length > 0) {
+          EXPENSE_CATEGORIES = parsed.expense.map(c => {
+            if (c.id === '包子' && !c.svgIcon) return { ...c, svgIcon: BAOZI_DOG_SVG };
+            return c;
+          });
+        }
+        if (parsed && Array.isArray(parsed.income) && parsed.income.length > 0) {
+          INCOME_CATEGORIES = parsed.income;
+        }
+      } catch (e) {}
     }
 
-    function handleFormSubmit(e) {
-      e.preventDefault();
-      const dateVal = document.getElementById('dateInput').value;
-      const amtVal = Number(document.getElementById('amountInput').value);
-      const noteVal = document.getElementById('noteInput').value.trim();
-      const deferVal = entryType === 'expense' && (selectedPayment === '玉山卡' || selectedPayment === '台新卡' || selectedPayment === '薪資扣除' || selectedPayment === '其他卡')
-        ? document.getElementById('deferCycleInput').checked
-        : false;
+    function saveCustomCategories() {
+      try {
+        localStorage.setItem(CUSTOM_CATEGORIES_STORAGE_KEY, JSON.stringify({
+          expense: EXPENSE_CATEGORIES,
+          income: INCOME_CATEGORIES
+        }));
+      } catch (e) {}
+      populateSearchCategoryFilter();
+    }
 
-      if (!dateVal || !amtVal || amtVal <= 0) {
+    function populateSearchCategoryFilter() {
+      const sel = document.getElementById('searchCategoryFilter');
+      if (!sel) return;
+      const prevVal = sel.value || 'ALL';
+      sel.innerHTML = [
+        `<option value="ALL">🏷️ 全部分類</option>`,
+        `<optgroup label="── 支出分類 ──">${EXPENSE_CATEGORIES.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.label)}</option>`).join('')}</optgroup>`,
+        `<optgroup label="── 收入分類 ──">${INCOME_CATEGORIES.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.label)}</option>`).join('')}</optgroup>`
+      ].join('');
+      if (Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      } else {
+        sel.value = 'ALL';
+      }
+    }
+
+    function toggleCategoryEditor() {
+      isEditingCategories = !isEditingCategories;
+      const panel = document.getElementById('categoryEditorPanel');
+      const btn = document.getElementById('toggleCategoryEditorBtn');
+      if (panel) {
+        if (isEditingCategories) panel.classList.remove('hidden');
+        else panel.classList.add('hidden');
+      }
+      if (btn) {
+        btn.textContent = isEditingCategories ? '✅ 完成排列' : '✏️ 管理貼紙';
+        btn.className = isEditingCategories
+          ? 'sticker-btn px-2.5 py-0.5 rounded-lg bg-[#3E362E] text-[#FFFDF9] border border-[#3E362E] text-[11px] font-bold transition'
+          : 'sticker-btn px-2.5 py-0.5 rounded-lg bg-[#FBF7EE] hover:bg-[#F5EFE6] border border-[#DFB768]/80 text-[11px] font-bold text-[#8A6B2E] transition';
+      }
+      renderFormPills();
+    }
+
+    function moveCategory(index, delta) {
+      const list = entryType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      const targetIdx = index + delta;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      const temp = list[index];
+      list[index] = list[targetIdx];
+      list[targetIdx] = temp;
+      saveCustomCategories();
+      renderFormPills();
+    }
+
+    function startCategoryDrag(e, startIdx) {
+      if (!isEditingCategories) return;
+      if (e.button !== undefined && e.button !== 0) return;
+
+      const sourceEl = e.currentTarget;
+      const container = document.getElementById('categoryPills');
+      if (!sourceEl || !container) return;
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let hasMoved = false;
+      let currentIdx = startIdx;
+
+      // 建立跟隨手指／滑鼠移動的浮動貼紙分身
+      const rect = sourceEl.getBoundingClientRect();
+      const ghost = sourceEl.cloneNode(true);
+      ghost.style.position = 'fixed';
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+      ghost.style.zIndex = '9999';
+      ghost.style.pointerEvents = 'none';
+      ghost.style.opacity = '0.92';
+      ghost.style.transform = 'scale(1.08) rotate(-2deg)';
+      ghost.style.boxShadow = '0 10px 24px rgba(62, 54, 46, 0.22)';
+      ghost.style.display = 'none';
+      document.body.appendChild(ghost);
+
+      const onPointerMove = (moveEv) => {
+        const dx = moveEv.clientX - startX;
+        const dy = moveEv.clientY - startY;
+        if (!hasMoved && Math.hypot(dx, dy) > 6) {
+          hasMoved = true;
+          ghost.style.display = 'flex';
+          sourceEl.style.opacity = '0.3';
+        }
+        if (!hasMoved) return;
+
+        ghost.style.left = `${rect.left + dx}px`;
+        ghost.style.top = `${rect.top + dy}px`;
+
+        const hitEl = document.elementFromPoint(moveEv.clientX, moveEv.clientY);
+        const targetCard = hitEl ? hitEl.closest('[data-cat-idx]') : null;
+        if (targetCard) {
+          const targetIdx = Number(targetCard.getAttribute('data-cat-idx'));
+          if (!Number.isNaN(targetIdx) && targetIdx !== currentIdx) {
+            const list = entryType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+            const [movedItem] = list.splice(currentIdx, 1);
+            list.splice(targetIdx, 0, movedItem);
+            currentIdx = targetIdx;
+            saveCustomCategories();
+            renderFormPills();
+            const newSourceEl = container.querySelector(`[data-cat-idx="${currentIdx}"]`);
+            if (newSourceEl) newSourceEl.style.opacity = '0.3';
+          }
+        }
+      };
+
+      const onPointerUp = () => {
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+
+        if (!hasMoved) {
+          const list = entryType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+          if (list[startIdx]) selectCategory(list[startIdx].id);
+        } else {
+          renderFormPills();
+        }
+      };
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+    }
+
+    function addCustomCategory() {
+      const nameInput = document.getElementById('newCategoryNameInput');
+      const emojiSelect = document.getElementById('newCategoryEmojiSelect');
+      if (!nameInput || !emojiSelect) return;
+
+      const label = nameInput.value.trim();
+      const emoji = emojiSelect.value || '✨';
+      if (!label) {
+        showToast('請先輸入新貼紙的分類名稱唷！', 'error');
+        return;
+      }
+
+      const list = entryType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      if (list.some(c => c.id === label || c.label === label)) {
+        showToast('已經有相同名稱的貼紙囉！', 'error');
+        return;
+      }
+
+      const palette = CUSTOM_STICKER_PALETTES[list.length % CUSTOM_STICKER_PALETTES.length];
+      list.push({
+        id: label,
+        label: label,
+        emoji: emoji,
+        ...palette
+      });
+
+      selectedCategory = label;
+      nameInput.value = '';
+      saveCustomCategories();
+      renderFormPills();
+      showStampToast(`已新增「${emoji} ${label}」貼紙`, entryType);
+    }
+
+    function removeCustomCategory(index) {
+      const list = entryType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      if (list.length <= 1) {
+        showToast('至少要保留一張分類貼紙唷！', 'error');
+        return;
+      }
+      const removed = list.splice(index, 1)[0];
+      if (selectedCategory === removed.id) {
+        selectedCategory = list[0].id;
+      }
+      saveCustomCategories();
+      renderFormPills();
+    }
+
+    function confirmResetCategories() {
+      openConfirmModal(
+        '恢復預設分類貼紙？',
+        '將還原成系統預設的支出與收入分類貼紙順序（既有的記帳明細不會受影響）。',
+        () => {
+          EXPENSE_CATEGORIES = DEFAULT_EXPENSE_CATEGORIES.map(c => ({ ...c }));
+          INCOME_CATEGORIES = DEFAULT_INCOME_CATEGORIES.map(c => ({ ...c }));
+          selectedCategory = entryType === 'expense' ? EXPENSE_CATEGORIES[0].id : INCOME_CATEGORIES[0].id;
+          saveCustomCategories();
+          renderFormPills();
+          showToast('已恢復預設貼紙與排序', 'info');
+        }
+      );
+    }
+
+    // ==========================================
+    // 5. 資料存取與表單送出
+    // ==========================================
+    function loadRecords() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            records = parsed.map(r => ({
+              ...r,
+              type: r.type || 'expense',
+              amount: Number(r.amount) || 0,
+              deferNextCycle: Boolean(r.deferNextCycle),
+              reconciled: Boolean(r.reconciled),
+              tripTag: (r.tripTag || '').trim(),
+              tripSubCategory: (r.tripSubCategory || '').trim()
+            }));
+          }
+        }
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function saveRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function refreshAllViews() {
+      renderTopAndMiniSummary();
+      renderOverview();
+      populateBookMonthSelect();
+      renderLedger();
+      renderSearchPage();
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const dateVal = document.getElementById('dateInput').value;
+      const amountVal = Number(document.getElementById('amountInput').value);
+      const noteVal = document.getElementById('noteInput').value.trim();
+      const deferVal = Boolean(document.getElementById('deferCycleInput')?.checked);
+      const isTrip = entryType === 'expense' && selectedCategory === '出國';
+      const tripTagVal = isTrip ? (document.getElementById('tripTagInput')?.value || '').trim() : '';
+      const tripSubVal = isTrip ? (selectedTripSubCategory || '其他') : '';
+
+      if (!dateVal || amountVal <= 0) {
         showToast('請輸入正確的日期與金額唷！', 'error');
         return;
+      }
+
+      if (tripTagVal) {
+        lastUsedTripTag = tripTagVal;
       }
 
       const newRec = {
@@ -1445,285 +1938,87 @@
         date: dateVal,
         category: selectedCategory,
         payment: selectedPayment,
-        amount: amtVal,
+        amount: amountVal,
         note: noteVal,
         deferNextCycle: deferVal,
         reconciled: false,
-        settledBook: ''
+        settledBook: '',
+        tripTag: tripTagVal,
+        tripSubCategory: tripSubVal
       };
 
       records.unshift(newRec);
       records.sort((a, b) => b.date.localeCompare(a.date));
       saveRecords();
 
-      // 保留目前選定的日期（方便連續補記同一天），僅清空金額、備註與順延勾選
       document.getElementById('amountInput').value = '';
       document.getElementById('noteInput').value = '';
-      const deferEl = document.getElementById('deferCycleInput');
-      if (deferEl) deferEl.checked = false;
+      const deferCheckbox = document.getElementById('deferCycleInput');
+      if (deferCheckbox) deferCheckbox.checked = false;
+      updateTripTagVisibility();
 
       refreshAllViews();
       showStampToast('', entryType, '很棒喔！');
     }
 
-    function switchTab(tabName) {
-      currentTab = tabName;
-      ['record', 'overview', 'ledger', 'search', 'settings'].forEach(t => {
-        const pageEl = document.getElementById(`tab-${t}`);
-        const navEl = document.getElementById(`nav-${t}`);
-        if (pageEl) {
-          if (t === tabName) pageEl.classList.remove('hidden');
-          else pageEl.classList.add('hidden');
-        }
-        if (navEl) {
-          if (t === tabName) {
-            navEl.className = 'tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl bg-[#F5EFE6] text-[#3E362E] font-bold transition';
-          } else {
-            navEl.className = 'tab-nav-btn flex flex-col items-center justify-center py-2 px-0.5 rounded-2xl text-[#8C7D70] hover:bg-[#FAF6F0] font-medium transition';
-          }
-        }
-      });
-      if (tabName === 'overview') renderOverview();
-      if (tabName === 'ledger') renderLedger();
-      if (tabName === 'search') renderSearchPage();
-    }
-
-    function saveRecords() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      } catch (e) {
-        console.error('儲存 LocalStorage 失敗:', e);
-      }
-    }
-
-    function parseLocalDate(dateStr) {
-      if (!dateStr) return new Date();
-      const parts = dateStr.split('-').map(Number);
-      return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1, 12, 0, 0);
-    }
-
-    function formatShortDate(d) {
-      return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    function getEffectiveCardDate(rec) {
-      const d = parseLocalDate(rec.date);
-      if (rec.deferNextCycle) {
-        return new Date(d.getFullYear(), d.getMonth() + 1, d.getDate(), 12, 0, 0);
-      }
-      return d;
-    }
-
-    // 取得每筆紀錄實際計入收支、結構比例與預設月份帳本的基準日期（順延下期則直接計入下個月）
-    function getEffectiveRecordDate(rec) {
-      return rec.deferNextCycle ? getEffectiveCardDate(rec) : parseLocalDate(rec.date);
-    }
-
-    function loadRecords() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw !== null) {
-          records = JSON.parse(raw) || [];
-          return;
-        }
-        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacyRaw !== null) {
-          records = JSON.parse(legacyRaw) || [];
+    function deleteRecord(id) {
+      openConfirmModal(
+        '確定要刪除這筆紀錄？',
+        '刪除後無法復原，確定要將這筆帳目從手帳中移除嗎？',
+        () => {
+          records = records.filter(r => r.id !== id);
           saveRecords();
-        } else {
-          records = [];
-          saveRecords();
+          refreshAllViews();
+          showToast('已刪除該筆紀錄', 'info');
         }
-      } catch (e) {
-        records = [];
-      }
+      );
+    }
+
+    function toggleReconcileRecord(id) {
+      const idx = records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      records[idx].reconciled = !records[idx].reconciled;
+      saveRecords();
+      refreshAllViews();
+      showToast(records[idx].reconciled ? '✅ 已蓋上 Check OK 核對章' : '已取消核對標記', 'info');
     }
 
     // ==========================================
-    // 3. 結帳週期與民國年月份帳本計算
+    // 6. 頂部摘要與帳單總覽渲染 (renderOverview)
     // ==========================================
-    function formatBookKey(year, monthIndex) {
-      return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
-    }
-
-    function formatRocBookName(bookKey) {
-      if (!bookKey || !bookKey.includes('-')) return '';
-      const [y, m] = bookKey.split('-').map(Number);
-      const rocYear = y - 1911;
-      return `${rocYear}年${m}月帳本`;
-    }
-
-    function parseRocBookNameToKey(rocStr) {
-      if (!rocStr) return '';
-      const cleaned = String(rocStr).trim();
-      if (/^\d{4}-\d{2}$/.test(cleaned)) return cleaned;
-      const match = cleaned.match(/^(\d{2,3})年(\d{1,2})月/);
-      if (match) {
-        const adYear = Number(match[1]) + 1911;
-        const month = String(Number(match[2])).padStart(2, '0');
-        return `${adYear}-${month}`;
-      }
-      return '';
-    }
-
-    function getDefaultBookKeyForDate(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = dateObj.getMonth();
-      const d = dateObj.getDate();
-      if (d >= 5) {
-        return formatBookKey(y, m);
-      } else {
-        const prev = new Date(y, m - 1, 1);
-        return formatBookKey(prev.getFullYear(), prev.getMonth());
-      }
-    }
-
-    function getDefaultBookKeyForRecord(rec) {
-      const baseDate = getEffectiveRecordDate(rec);
-      const y = baseDate.getFullYear();
-      const m = baseDate.getMonth();
-      const d = baseDate.getDate();
-
-      // 玉山卡：29日～隔月28日結帳，29日起自動歸入下個月帳本
-      if (rec && rec.payment === '玉山卡') {
-        if (d >= 29) {
-          const next = new Date(y, m + 1, 1);
-          return formatBookKey(next.getFullYear(), next.getMonth());
-        }
-        return formatBookKey(y, m);
-      }
-
-      // 台新卡：8日～隔月7日結帳，8日起歸入當月帳本、7日以前歸入上個月帳本
-      if (rec && rec.payment === '台新卡') {
-        if (d >= 8) {
-          return formatBookKey(y, m);
-        }
-        const prev = new Date(y, m - 1, 1);
-        return formatBookKey(prev.getFullYear(), prev.getMonth());
-      }
-
-      // 現金、薪資扣除與其他：5日～隔月4日
-      return getDefaultBookKeyForDate(baseDate);
-    }
-
-    function getBillingCycles(offset = 0) {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = now.getMonth();
-      const d = now.getDate();
-
-      // 1. 主要記帳週期 (5日 ~ 隔月4日)
-      const baseMainStart = d >= 5 ? new Date(y, m, 5) : new Date(y, m - 1, 5);
-      const mainStart = new Date(baseMainStart.getFullYear(), baseMainStart.getMonth() + offset, 5, 0, 0, 0);
-      const mainEnd = new Date(mainStart.getFullYear(), mainStart.getMonth() + 1, 4, 23, 59, 59);
-      const mainTargetBook = formatBookKey(mainStart.getFullYear(), mainStart.getMonth());
-
-      // 2. 玉山卡結帳週期 (29日 ~ 隔月28日，結帳日28號)
-      const baseEsunStart = d >= 29 ? new Date(y, m, 29) : new Date(y, m - 1, 29);
-      const esunStart = new Date(baseEsunStart.getFullYear(), baseEsunStart.getMonth() + offset, 29, 0, 0, 0);
-      const esunEnd = new Date(esunStart.getFullYear(), esunStart.getMonth() + 1, 28, 23, 59, 59);
-      const esunTargetBook = formatBookKey(esunEnd.getFullYear(), esunEnd.getMonth());
-
-      // 3. 台新卡結帳週期 (8日 ~ 隔月7日)
-      const baseTaishinStart = d >= 8 ? new Date(y, m, 8) : new Date(y, m - 1, 8);
-      const taishinStart = new Date(baseTaishinStart.getFullYear(), baseTaishinStart.getMonth() + offset, 8, 0, 0, 0);
-      const taishinEnd = new Date(taishinStart.getFullYear(), taishinStart.getMonth() + 1, 7, 23, 59, 59);
-      const taishinTargetBook = formatBookKey(taishinStart.getFullYear(), taishinStart.getMonth());
-
-      return {
-        mainStart, mainEnd, mainTargetBook,
-        esunStart, esunEnd, esunTargetBook,
-        taishinStart, taishinEnd, taishinTargetBook
-      };
-    }
-
-    function getRecordsInChannelCycle(channelName, startDt, endDt) {
-      return records.filter(r => {
-        if ((r.type || 'expense') !== 'expense') return false;
-        if (r.payment !== channelName) return false;
-        const dt = (channelName === '玉山卡' || channelName === '台新卡' || channelName === '薪資扣除' || channelName === '其他卡')
-          ? getEffectiveCardDate(r)
-          : parseLocalDate(r.date);
-        return dt >= startDt && dt <= endDt;
-      });
-    }
-
-    function refreshAllViews() {
-      renderQuickNotePills();
-      populateBookMonthSelect();
-      renderTopAndMiniSummary();
-      renderOverview();
-      renderLedger();
-      renderSearchPage();
-    }
-
     function renderTopAndMiniSummary() {
-      const cycles = getBillingCycles(0);
-      const now = new Date();
-      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-
-      let todaySpent = 0;
-      let cycleIncome = 0;
-      let cycleExpense = 0;
-
-      records.forEach(r => {
-        const amt = Number(r.amount) || 0;
-        const rType = r.type || 'expense';
-        const d = getEffectiveRecordDate(r);
-        if (rType === 'expense' && r.date === todayStr) {
-          todaySpent += amt;
-        }
-        if (d >= cycles.mainStart && d <= cycles.mainEnd) {
-          if (rType === 'income') cycleIncome += amt;
-          else cycleExpense += amt;
-        }
-      });
+      const todayStr = formatDateStr(new Date());
+      const todaySpent = records
+        .filter(r => (r.type || 'expense') === 'expense' && r.date === todayStr)
+        .reduce((sum, r) => sum + Number(r.amount || 0), 0);
 
       const miniEl = document.getElementById('miniTodaySpent');
       if (miniEl) miniEl.textContent = `$${todaySpent.toLocaleString()}`;
 
+      // 計算本期 (5日~4日) 收支結餘
+      let cycleIncome = 0;
+      let cycleExpense = 0;
+      records.forEach(r => {
+        if (isRecordInCycle(r, 5, 0)) {
+          if ((r.type || 'expense') === 'income') cycleIncome += Number(r.amount || 0);
+          else cycleExpense += Number(r.amount || 0);
+        }
+      });
       const net = cycleIncome - cycleExpense;
       const netEl = document.getElementById('headerCycleNet');
       if (netEl) {
-        netEl.textContent = `${net >= 0 ? '' : '-'}$${Math.abs(net).toLocaleString()}`;
-        netEl.className = `font-mono font-bold ${net >= 0 ? 'text-[#3B7A57]' : 'text-[#C85A32]'}`;
+        netEl.textContent = `${net >= 0 ? '+' : '-'}$${Math.abs(net).toLocaleString()}`;
+        netEl.className = `font-mono ${net >= 0 ? 'text-[#3B7A57]' : 'text-[#C85A32]'}`;
       }
     }
 
     function shiftCycleOffset(delta) {
-      setCycleOffset(cycleOffset + delta);
-    }
-
-    function setCycleOffset(offset) {
-      cycleOffset = offset;
-      const statusBtn = document.getElementById('cycleStatusBtn');
-      let labelText = '本期';
-      if (offset < 0) labelText = `上${Math.abs(offset)}期`;
-      else if (offset > 0) labelText = `下${offset}期`;
-
-      if (statusBtn) {
-        statusBtn.textContent = labelText;
-        if (offset === 0) {
-          statusBtn.className = 'px-2.5 py-1 rounded-lg bg-[#FFFDF9] text-[#3E362E] shadow-2xs border border-[#E6DDD0]/80 transition whitespace-nowrap';
-        } else {
-          statusBtn.className = 'px-2.5 py-1 rounded-lg bg-[#DFB768] text-[#3E362E] shadow-2xs border border-[#C8A98E] transition whitespace-nowrap';
-        }
-      }
+      cycleOffset += delta;
       renderOverview();
     }
 
-    function setChartRangeMode(rangeMode) {
-      chartRangeMode = rangeMode;
-      const dayBtn = document.getElementById('chartRangeDayBtn');
-      const weekBtn = document.getElementById('chartRangeWeekBtn');
-      const cycleBtn = document.getElementById('chartRangeCycleBtn');
-      const activeCls = 'py-1.5 rounded-lg bg-[#3E362E] text-[#FFFDF9] shadow-2xs transition';
-      const inactiveCls = 'py-1.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
-
-      if (dayBtn) dayBtn.className = rangeMode === 'day' ? activeCls : inactiveCls;
-      if (weekBtn) weekBtn.className = rangeMode === 'week' ? activeCls : inactiveCls;
-      if (cycleBtn) cycleBtn.className = rangeMode === 'cycle' ? activeCls : inactiveCls;
-
+    function setCycleOffset(val) {
+      cycleOffset = val;
       renderOverview();
     }
 
@@ -1731,343 +2026,323 @@
       chartMode = mode;
       const expBtn = document.getElementById('chartExpenseBtn');
       const incBtn = document.getElementById('chartIncomeBtn');
-
-      if (mode === 'expense') {
-        expBtn.className = 'px-2 py-0.5 rounded-lg bg-[#FFFDF9] text-[#3E362E] shadow-2xs transition';
-        incBtn.className = 'px-2 py-0.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
-      } else {
-        incBtn.className = 'px-2 py-0.5 rounded-lg bg-[#FFFDF9] text-[#3E362E] shadow-2xs transition';
-        expBtn.className = 'px-2 py-0.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
+      if (expBtn && incBtn) {
+        if (mode === 'expense') {
+          expBtn.className = 'px-2 py-0.5 rounded-lg bg-[#FFFDF9] text-[#3E362E] shadow-2xs transition';
+          incBtn.className = 'px-2 py-0.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
+        } else {
+          incBtn.className = 'px-2 py-0.5 rounded-lg bg-[#FFFDF9] text-[#3B7A57] shadow-2xs transition';
+          expBtn.className = 'px-2 py-0.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
+        }
       }
       renderOverview();
     }
 
+    function setChartRangeMode(rangeMode) {
+      chartRangeMode = rangeMode;
+      const map = {
+        day: document.getElementById('chartRangeDayBtn'),
+        week: document.getElementById('chartRangeWeekBtn'),
+        cycle: document.getElementById('chartRangeCycleBtn')
+      };
+      Object.entries(map).forEach(([key, btn]) => {
+        if (!btn) return;
+        if (key === rangeMode) {
+          btn.className = 'py-1.5 rounded-lg bg-[#3E362E] text-[#FFFDF9] shadow-2xs transition';
+        } else {
+          btn.className = 'py-1.5 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
+        }
+      });
+      renderOverview();
+    }
+
     function renderOverview() {
-      const cycles = getBillingCycles(cycleOffset);
-      const rangeTextEl = document.getElementById('mainCycleRangeText');
-      if (rangeTextEl) {
-        rangeTextEl.textContent = `週期：${formatShortDate(cycles.mainStart)} ~ ${formatShortDate(cycles.mainEnd)} (5日~4日)`;
+      const mainRange = getCycleRange(5, cycleOffset);
+      const esunRange = getCycleRange(29, cycleOffset);
+      const taishinRange = getCycleRange(8, cycleOffset);
+
+      const mainRangeText = document.getElementById('mainCycleRangeText');
+      if (mainRangeText) {
+        mainRangeText.textContent = `週期：${formatShortMD(mainRange.start)} ~ ${formatShortMD(mainRange.end)} (5日~4日)`;
       }
 
-      // 計算圖表「當日 / 當週 / 當期」時間區間與標題
-      const now = new Date();
-      let chartStart, chartEnd, chartPeriodLabel, chartSubText;
-      if (chartRangeMode === 'day') {
-        chartStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
-        chartEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-        chartPeriodLabel = '當日';
-        chartSubText = `範圍：今日 (${formatShortDate(chartStart)})`;
-      } else if (chartRangeMode === 'week') {
-        const dayOfWeek = now.getDay(); // 0(日)~6(六)，轉為週一為每週第一天
-        const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-        chartStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon, 0, 0, 0);
-        chartEnd = new Date(chartStart.getFullYear(), chartStart.getMonth(), chartStart.getDate() + 6, 23, 59, 59);
-        chartPeriodLabel = '當週';
-        chartSubText = `範圍：本週 (${formatShortDate(chartStart)} ~ ${formatShortDate(chartEnd)})`;
-      } else {
-        chartStart = cycles.mainStart;
-        chartEnd = cycles.mainEnd;
-        chartPeriodLabel = cycleOffset === 0 ? '本期' : (cycleOffset < 0 ? `上${Math.abs(cycleOffset)}期` : `下${cycleOffset}期`);
-        chartSubText = `範圍：${formatShortDate(chartStart)} ~ ${formatShortDate(chartEnd)} (5日~4日)`;
+      const statusBtn = document.getElementById('cycleStatusBtn');
+      if (statusBtn) {
+        if (cycleOffset === 0) statusBtn.textContent = '本期';
+        else if (cycleOffset === -1) statusBtn.textContent = '上期';
+        else if (cycleOffset === 1) statusBtn.textContent = '下期';
+        else statusBtn.textContent = cycleOffset > 0 ? `+${cycleOffset}期` : `${cycleOffset}期`;
       }
 
-      const chartTitleEl = document.getElementById('chartTitle');
-      if (chartTitleEl) {
-        chartTitleEl.textContent = `${chartPeriodLabel}${chartMode === 'expense' ? '支出' : '收入'}結構比例`;
-      }
-      const chartSubEl = document.getElementById('chartSubRangeText');
-      if (chartSubEl) {
-        chartSubEl.textContent = chartSubText;
-      }
+      // 更新各通路區間標籤
+      const setRangeText = (id, r) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `${formatShortMD(r.start)} ~ ${formatShortMD(r.end)}`;
+      };
+      setRangeText('rangeCash', mainRange);
+      setRangeText('rangeSalaryDeduct', mainRange);
+      setRangeText('rangeEsun', esunRange);
+      setRangeText('rangeTaishin', taishinRange);
+      setRangeText('rangeOtherCard', mainRange);
 
-      let cycleIncome = 0;
-      let cycleExpense = 0;
-      let esunTotal = 0;
-      let esunCount = 0;
-      let esunUnreconciled = 0;
-      let taishinTotal = 0;
-      let taishinCount = 0;
-      let taishinUnreconciled = 0;
+      // 統計各通路金額與未核對筆數
       let cashTotal = 0;
-      let otherCardTotal = 0;
       let salaryDeductTotal = 0;
-      const catTotals = {};
+      let esunTotal = 0;
+      let taishinTotal = 0;
+      let otherCardTotal = 0;
+      let esunUnreconciled = 0;
+      let taishinUnreconciled = 0;
 
       records.forEach(r => {
-        const amt = Number(r.amount) || 0;
-        const rType = r.type || 'expense';
-        const d = getEffectiveRecordDate(r);
-        const cardDate = getEffectiveCardDate(r);
-
-        if (d >= cycles.mainStart && d <= cycles.mainEnd) {
-          if (rType === 'income') {
-            cycleIncome += amt;
-          } else {
-            cycleExpense += amt;
-            if (r.payment === '現金') cashTotal += amt;
-          }
-        }
-
-        if (rType === chartMode && d >= chartStart && d <= chartEnd) {
-          catTotals[r.category] = (catTotals[r.category] || 0) + amt;
-        }
-
-        if (rType === 'expense' && r.payment === '其他卡' && cardDate >= cycles.mainStart && cardDate <= cycles.mainEnd) {
-          otherCardTotal += amt;
-        }
-
-        if (rType === 'expense' && r.payment === '薪資扣除' && cardDate >= cycles.mainStart && cardDate <= cycles.mainEnd) {
+        if ((r.type || 'expense') !== 'expense') return;
+        const amt = Number(r.amount || 0);
+        const pay = r.payment || '';
+        if (pay === '現金' && isRecordInCycle(r, 5, cycleOffset)) {
+          cashTotal += amt;
+        } else if (pay === '薪資扣除' && isRecordInCycle(r, 5, cycleOffset)) {
           salaryDeductTotal += amt;
-        }
-
-        if (rType === 'expense' && r.payment === '玉山卡' && cardDate >= cycles.esunStart && cardDate <= cycles.esunEnd) {
+        } else if (pay === '玉山卡' && isRecordInCycle(r, 29, cycleOffset)) {
           esunTotal += amt;
-          esunCount++;
           if (!r.reconciled) esunUnreconciled++;
-        }
-
-        if (rType === 'expense' && r.payment === '台新卡' && cardDate >= cycles.taishinStart && cardDate <= cycles.taishinEnd) {
+        } else if (pay === '台新卡' && isRecordInCycle(r, 8, cycleOffset)) {
           taishinTotal += amt;
-          taishinCount++;
           if (!r.reconciled) taishinUnreconciled++;
+        } else if (pay === '其他卡' && isRecordInCycle(r, 5, cycleOffset)) {
+          otherCardTotal += amt;
         }
       });
 
-      document.getElementById('statEsun').textContent = `$${esunTotal.toLocaleString()}`;
-      document.getElementById('rangeEsun').textContent = `${formatShortDate(cycles.esunStart)} ~ ${formatShortDate(cycles.esunEnd)}`;
-      updateUnreconciledPill('Esun', esunUnreconciled);
+      const setStatText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `$${val.toLocaleString()}`;
+      };
+      setStatText('statCash', cashTotal);
+      setStatText('statSalaryDeduct', salaryDeductTotal);
+      setStatText('statEsun', esunTotal);
+      setStatText('statTaishin', taishinTotal);
+      setStatText('statOtherCard', otherCardTotal);
 
-      document.getElementById('statTaishin').textContent = `$${taishinTotal.toLocaleString()}`;
-      document.getElementById('rangeTaishin').textContent = `${formatShortDate(cycles.taishinStart)} ~ ${formatShortDate(cycles.taishinEnd)}`;
-      updateUnreconciledPill('Taishin', taishinUnreconciled);
-
-      const mainRangeStr = `${formatShortDate(cycles.mainStart)} ~ ${formatShortDate(cycles.mainEnd)}`;
-      document.getElementById('statCash').textContent = `$${cashTotal.toLocaleString()}`;
-      document.getElementById('rangeCash').textContent = mainRangeStr;
-
-      document.getElementById('statOtherCard').textContent = `$${otherCardTotal.toLocaleString()}`;
-      document.getElementById('rangeOtherCard').textContent = mainRangeStr;
-
-      document.getElementById('statSalaryDeduct').textContent = `$${salaryDeductTotal.toLocaleString()}`;
-      document.getElementById('rangeSalaryDeduct').textContent = mainRangeStr;
-
-      // 渲染結構比例條
-      const chartContainer = document.getElementById('categoryChartContainer');
-      const catList = chartMode === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
-      const totalForChart = Object.values(catTotals).reduce((a, b) => a + b, 0);
-
-      const chartTotalEl = document.getElementById('chartTotalAmountText');
-      if (chartTotalEl) {
-        if (chartMode === 'expense') {
-          chartTotalEl.textContent = `總支出 $${totalForChart.toLocaleString()}`;
-          chartTotalEl.className = 'text-[11px] font-mono font-bold text-[#C85A32] bg-[#FAF1ED] px-2 py-0.5 rounded-md border border-[#EBD5CC]';
+      const esunUnWrap = document.getElementById('unreconciledEsunWrap');
+      const esunUnText = document.getElementById('unreconciledEsunText');
+      if (esunUnWrap && esunUnText) {
+        if (esunUnreconciled > 0) {
+          esunUnWrap.classList.remove('hidden');
+          esunUnText.textContent = `⏳ 未核對 ${esunUnreconciled} 筆`;
         } else {
-          chartTotalEl.textContent = `總收入 $${totalForChart.toLocaleString()}`;
-          chartTotalEl.className = 'text-[11px] font-mono font-bold text-[#3B7A57] bg-[#F3F6F2] px-2 py-0.5 rounded-md border border-[#D4DFD1]';
+          esunUnWrap.classList.add('hidden');
         }
       }
 
-      if (totalForChart === 0) {
-        chartContainer.innerHTML = `<div class="py-6 text-center text-xs text-[#8C7D70]">${chartPeriodLabel}尚無${chartMode === 'expense' ? '支出' : '收入'}紀錄唷 📒</div>`;
+      const taishinUnWrap = document.getElementById('unreconciledTaishinWrap');
+      const taishinUnText = document.getElementById('unreconciledTaishinText');
+      if (taishinUnWrap && taishinUnText) {
+        if (taishinUnreconciled > 0) {
+          taishinUnWrap.classList.remove('hidden');
+          taishinUnText.textContent = `⏳ 未核對 ${taishinUnreconciled} 筆`;
+        } else {
+          taishinUnWrap.classList.add('hidden');
+        }
+      }
+
+      // 渲染結構比例圖表（支援當日 / 當週 / 當期）
+      const chartTitle = document.getElementById('chartTitle');
+      const chartSubRangeText = document.getElementById('chartSubRangeText');
+      const chartTotalAmountText = document.getElementById('chartTotalAmountText');
+      const chartContainer = document.getElementById('categoryChartContainer');
+      if (!chartContainer) return;
+
+      const today = new Date();
+      const todayStr = formatDateStr(today);
+      const dayOfWeek = (today.getDay() + 6) % 7; // 週一=0 ~ 週日=6
+      const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dayOfWeek, 0, 0, 0, 0);
+      const weekEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() - dayOfWeek + 6, 23, 59, 59, 999);
+
+      const rangePrefix = chartRangeMode === 'day' ? '當日' : (chartRangeMode === 'week' ? '當週' : '本期');
+      if (chartTitle) {
+        chartTitle.textContent = `${rangePrefix}${chartMode === 'expense' ? '支出' : '收入'}結構比例`;
+      }
+      if (chartSubRangeText) {
+        if (chartRangeMode === 'day') {
+          chartSubRangeText.textContent = `範圍：今日 (${formatShortMD(today)})`;
+        } else if (chartRangeMode === 'week') {
+          chartSubRangeText.textContent = `範圍：本週 (${formatShortMD(weekStart)} ~ ${formatShortMD(weekEnd)})`;
+        } else {
+          chartSubRangeText.textContent = `範圍：${formatShortMD(mainRange.start)} ~ ${formatShortMD(mainRange.end)}`;
+        }
+      }
+
+      const filtered = records.filter(r => {
+        if ((r.type || 'expense') !== chartMode) return false;
+        if (chartRangeMode === 'day') {
+          return r.date === todayStr;
+        }
+        if (chartRangeMode === 'week') {
+          const d = parseDateStr(r.date);
+          return d >= weekStart && d <= weekEnd;
+        }
+        return isRecordInCycle(r, 5, cycleOffset);
+      });
+
+      const total = filtered.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      if (chartTotalAmountText) {
+        chartTotalAmountText.textContent = `${chartMode === 'expense' ? '總支出' : '總收入'} $${total.toLocaleString()}`;
+        chartTotalAmountText.className = chartMode === 'expense'
+          ? 'text-[11px] font-mono font-bold text-[#C85A32] bg-[#FAF1ED] px-2 py-0.5 rounded-md border border-[#EBD5CC]'
+          : 'text-[11px] font-mono font-bold text-[#3B7A57] bg-[#F3F6F2] px-2 py-0.5 rounded-md border border-[#D4DFD1]';
+      }
+
+      if (filtered.length === 0 || total === 0) {
+        chartContainer.innerHTML = `<div class="text-center py-6 text-xs text-[#8C7D70] bg-[#FAF6F0] rounded-2xl border border-dashed border-[#D8CEC0]">此範圍尚無${chartMode === 'expense' ? '支出' : '收入'}紀錄唷 ✨</div>`;
         return;
       }
 
-      const sortedCats = catList
-        .map(c => ({ ...c, amount: catTotals[c.id] || 0 }))
-        .filter(c => c.amount > 0)
-        .sort((a, b) => b.amount - a.amount);
+      const grouped = {};
+      filtered.forEach(r => {
+        const cat = r.category || '其他';
+        grouped[cat] = (grouped[cat] || 0) + Number(r.amount || 0);
+      });
 
-      chartContainer.innerHTML = sortedCats.map(c => {
-        const pct = Math.round((c.amount / totalForChart) * 100);
+      const sorted = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+      chartContainer.innerHTML = sorted.map(([catId, amt]) => {
+        const meta = getCategoryMeta(catId, chartMode);
+        const pct = Math.round((amt / total) * 1000) / 10;
         return `
-          <div onclick="jumpToLedgerByCategory('${c.id}')" class="cursor-pointer group">
-            <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-bold text-[#3E362E] flex items-center gap-1.5 group-hover:text-[#D98A6C] transition">
-                ${renderCategoryIcon(c, 'text-sm')}
-                <span>${c.label}</span>
-              </span>
-              <span class="font-mono font-bold text-[#3E362E]">
-                $${c.amount.toLocaleString()} <span class="text-[#8C7D70] font-normal">(${pct}%)</span>
-              </span>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <div class="flex items-center gap-1.5 text-[#3E362E]">
+                ${renderCategoryIcon(meta)}
+                <span>${escapeHtml(meta.label)}</span>
+              </div>
+              <div class="font-mono text-[#3E362E]">
+                <span>$${amt.toLocaleString()}</span>
+                <span class="text-[11px] text-[#8C7D70] ml-1">(${pct}%)</span>
+              </div>
             </div>
-            <div class="w-full h-2.5 bg-[#F5EFE6] rounded-full overflow-hidden border border-[#E6DDD0]">
-              <div class="h-full ${c.barColor} crayon-bar rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            <div class="w-full h-2.5 bg-[#F5EFE6] rounded-full overflow-hidden border border-[#E6DDD0]/70">
+              <div class="h-full ${meta.barColor} crayon-bar rounded-full transition-all duration-300" style="width: ${Math.max(pct, 2)}%"></div>
             </div>
           </div>
         `;
       }).join('');
+
+      renderTripSummarySection();
     }
 
-    // ==========================================
-    // 5. 跳轉與明細帳本篩選渲染（含跨月/指定帳本關鍵字搜尋）
-    // ==========================================
-    function getAllAvailableBookKeys() {
-      const now = new Date();
-      const keySet = new Set();
+    function toggleTripGroup(tripKey) {
+      if (expandedTripGroups.has(tripKey)) expandedTripGroups.delete(tripKey);
+      else expandedTripGroups.add(tripKey);
+      renderTripSummarySection();
+    }
 
-      for (let i = -3; i <= 2; i++) {
-        const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-        keySet.add(formatBookKey(d.getFullYear(), d.getMonth()));
+    function renderTripSummarySection() {
+      const section = document.getElementById('tripSummarySection');
+      const listEl = document.getElementById('tripSummaryList');
+      const countBadge = document.getElementById('tripCountBadge');
+      if (!section || !listEl) return;
+
+      const tripRecords = records.filter(r => (r.type || 'expense') === 'expense' && (r.category === '出國' || (r.tripTag && r.tripTag.trim())));
+      if (tripRecords.length === 0) {
+        section.classList.add('hidden');
+        return;
       }
 
-      records.forEach(r => {
-        if (r.settledBook) keySet.add(r.settledBook);
-        keySet.add(getDefaultBookKeyForRecord(r));
+      section.classList.remove('hidden');
+      const groups = {};
+      tripRecords.forEach(r => {
+        const tag = (r.tripTag || '').trim() || '未分類出國花費';
+        if (!groups[tag]) {
+          groups[tag] = {
+            tag,
+            total: 0,
+            items: [],
+            minDate: r.date,
+            maxDate: r.date,
+            payBreakdown: {},
+            subBreakdown: {}
+          };
+        }
+        const g = groups[tag];
+        const amt = Number(r.amount || 0);
+        g.total += amt;
+        g.items.push(r);
+        if (r.date < g.minDate) g.minDate = r.date;
+        if (r.date > g.maxDate) g.maxDate = r.date;
+        const pay = r.payment || '現金';
+        g.payBreakdown[pay] = (g.payBreakdown[pay] || 0) + amt;
+        const sub = (r.tripSubCategory || '').trim() || '其他';
+        g.subBreakdown[sub] = (g.subBreakdown[sub] || 0) + amt;
       });
 
-      return Array.from(keySet).sort((a, b) => b.localeCompare(a));
-    }
+      const sortedTrips = Object.values(groups).sort((a, b) => b.maxDate.localeCompare(a.maxDate));
+      if (countBadge) countBadge.textContent = `${sortedTrips.length} 趟旅程`;
 
-    function populateBookMonthSelect(preferredKey) {
-      const selectEl = document.getElementById('ledgerBookMonthSelect');
-      if (!selectEl) return;
+      listEl.innerHTML = sortedTrips.map(g => {
+        const isExpanded = expandedTripGroups.has(g.tag);
+        const dateSpan = g.minDate === g.maxDate
+          ? g.minDate.replace(/-/g, '/')
+          : `${g.minDate.replace(/-/g, '/')} ~ ${g.maxDate.slice(5).replace(/-/g, '/')}`;
 
-      const currentSelected = preferredKey || selectEl.value;
-      const sortedKeys = getAllAvailableBookKeys();
-      const defaultKey = getDefaultBookKeyForDate(new Date());
+        // 出國細項分佈（機票 / 住宿 / 吃吃喝喝 / 當地交通 / 其他）
+        const activeSubs = TRIP_SUB_CATEGORIES
+          .map(sc => ({ ...sc, amt: g.subBreakdown[sc.id] || 0 }))
+          .filter(sc => sc.amt > 0);
 
-      selectEl.innerHTML = [
-        `<option value="ALL">📚 全部月份</option>`,
-        ...sortedKeys.map(k => `<option value="${k}">📘 ${formatRocBookName(k)}</option>`)
-      ].join('');
+        const subBarHtml = g.total > 0 && activeSubs.length > 0
+          ? `<div class="w-full h-2.5 rounded-full bg-[#DCE5ED] overflow-hidden flex border border-[#C6D5E1]">
+              ${activeSubs.map(sc => {
+                const pct = (sc.amt / g.total) * 100;
+                return `<div class="h-full ${sc.barColor} crayon-bar" style="width:${pct}%" title="${sc.label}: $${sc.amt.toLocaleString()} (${Math.round(pct)}%)"></div>`;
+              }).join('')}
+            </div>`
+          : '';
 
-      if (currentSelected && (currentSelected === 'ALL' || sortedKeys.includes(currentSelected))) {
-        selectEl.value = currentSelected;
-      } else if (sortedKeys.includes(defaultKey)) {
-        selectEl.value = defaultKey;
-      }
+        const subChipsHtml = activeSubs.map(sc => {
+          const pct = g.total > 0 ? Math.round((sc.amt / g.total) * 100) : 0;
+          return `<span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${sc.badgeBg}">${sc.emoji} ${sc.label} $${sc.amt.toLocaleString()} <span class="opacity-75 font-mono">(${pct}%)</span></span>`;
+        }).join('');
 
-      // 同步更新「搜尋指定帳本」下拉選單
-      const targetSelectEl = document.getElementById('searchTargetBookSelect');
-      if (targetSelectEl) {
-        const prevTarget = searchTargetBookKey || (selectEl.value !== 'ALL' ? selectEl.value : defaultKey);
-        targetSelectEl.innerHTML = sortedKeys
-          .map(k => `<option value="${k}">📘 ${formatRocBookName(k)}</option>`)
+        const payChips = Object.entries(g.payBreakdown)
+          .sort((a, b) => b[1] - a[1])
+          .map(([p, v]) => `<span class="px-1.5 py-0.5 rounded-md bg-[#FFFDF9] border border-[#D6E0E8] text-[10px] font-bold text-[#526B80]">💳 ${escapeHtml(p)} $${v.toLocaleString()}</span>`)
           .join('');
-        if (prevTarget && sortedKeys.includes(prevTarget)) {
-          searchTargetBookKey = prevTarget;
-        } else {
-          searchTargetBookKey = sortedKeys[0] || defaultKey;
-        }
-        targetSelectEl.value = searchTargetBookKey;
-      }
 
-      updateSearchScopeUI();
-      renderAnnualSummaryList(sortedKeys);
-    }
-
-    function setSearchBookMode(mode) {
-      if (mode === 'ALL') {
-        searchAllHistory = true;
-      } else {
-        searchAllHistory = false;
-        const targetSelectEl = document.getElementById('searchTargetBookSelect');
-        const bookSelectEl = document.getElementById('ledgerBookMonthSelect');
-        if (!searchTargetBookKey) {
-          searchTargetBookKey = (bookSelectEl && bookSelectEl.value !== 'ALL')
-            ? bookSelectEl.value
-            : (targetSelectEl && targetSelectEl.value) || getDefaultBookKeyForDate(new Date());
-        }
-        if (targetSelectEl && searchTargetBookKey) {
-          targetSelectEl.value = searchTargetBookKey;
-        }
-      }
-      updateSearchScopeUI();
-      renderLedger();
-    }
-
-    function handleSearchTargetBookChange() {
-      const targetSelectEl = document.getElementById('searchTargetBookSelect');
-      if (!targetSelectEl) return;
-      searchTargetBookKey = targetSelectEl.value;
-      searchAllHistory = false;
-      updateSearchScopeUI();
-      renderSearchPage();
-    }
-
-    function updateSearchScopeUI() {
-      const allBtn = document.getElementById('scopeAllBooksBtn');
-      const targetBtn = document.getElementById('scopeTargetBookBtn');
-      const targetSelectEl = document.getElementById('searchTargetBookSelect');
-      if (!allBtn || !targetBtn || !targetSelectEl) return;
-
-      if (searchAllHistory) {
-        allBtn.className = 'px-2.5 py-1 rounded-lg bg-[#3E362E] text-[#FFFDF9] shadow-2xs transition';
-        targetBtn.className = 'px-2.5 py-1 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
-        targetSelectEl.classList.add('hidden');
-      } else {
-        targetBtn.className = 'px-2.5 py-1 rounded-lg bg-[#3E362E] text-[#FFFDF9] shadow-2xs transition';
-        allBtn.className = 'px-2.5 py-1 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
-        targetSelectEl.classList.remove('hidden');
-      }
-    }
-
-    function updateUnreconciledPill(prefix, count) {
-      const wrap = document.getElementById(`unreconciled${prefix}Wrap`);
-      const textEl = document.getElementById(`unreconciled${prefix}Text`);
-      if (!wrap || !textEl) return;
-      if (count > 0) {
-        wrap.classList.remove('hidden');
-        textEl.textContent = `⏳ 未核對 ${count} 筆`;
-      } else {
-        wrap.classList.add('hidden');
-      }
-    }
-
-    function jumpToUnreconciledCard(paymentName) {
-      switchTab('search');
-      resetSearchFilters();
-      document.getElementById('searchPaymentFilter').value = paymentName;
-      document.getElementById('searchPeriodFilter').value = 'UNSETTLED_ONLY';
-      renderSearchPage();
-    }
-
-    function toggleAnnualSummaryPanel() {
-      const panel = document.getElementById('annualSummaryPanel');
-      if (!panel) return;
-      panel.classList.toggle('hidden');
-    }
-
-    function selectBookFromAnnualSummary(bookKey) {
-      const selectEl = document.getElementById('ledgerBookMonthSelect');
-      if (selectEl) {
-        selectEl.value = bookKey;
-        renderLedger();
-      }
-    }
-
-    function renderAnnualSummaryList(sortedKeys) {
-      const listEl = document.getElementById('annualSummaryList');
-      if (!listEl || !sortedKeys) return;
-      const currentBookKey = document.getElementById('ledgerBookMonthSelect')?.value;
-
-      listEl.innerHTML = sortedKeys.map(k => {
-        let inc = 0;
-        let exp = 0;
-        records.forEach(r => {
-          const belongs = r.settledBook
-            ? r.settledBook === k
-            : getDefaultBookKeyForRecord(r) === k;
-          if (!belongs) return;
-          const amt = Number(r.amount) || 0;
-          if ((r.type || 'expense') === 'income') inc += amt;
-          else exp += amt;
-        });
-        const net = inc - exp;
-        const isCurrent = k === currentBookKey;
         return `
-          <div onclick="selectBookFromAnnualSummary('${k}')"
-            class="py-2 px-2 flex items-center justify-between cursor-pointer rounded-xl transition ${isCurrent ? 'bg-[#FBF7EE] font-bold' : 'hover:bg-[#FAF6F0]'}">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[#3E362E]">${isCurrent ? '👉' : '📘'} ${formatRocBookName(k)}</span>
-            </div>
-            <div class="flex items-center gap-2.5 font-mono text-[11px]">
-              <span class="text-[#3B7A57]">+$${inc.toLocaleString()}</span>
-              <span class="text-[#C85A32]">-$${exp.toLocaleString()}</span>
-              <span class="font-bold ${net >= 0 ? 'text-[#3B7A57]' : 'text-[#C85A32]'}">
-                結餘 ${net >= 0 ? '' : '-'}$${Math.abs(net).toLocaleString()}
-              </span>
-            </div>
+          <div class="rounded-2xl bg-[#F2F5F8] border border-[#D6E0E8] overflow-hidden">
+            <button type="button" onclick="toggleTripGroup('${escapeHtml(g.tag)}')"
+              class="w-full p-3.5 text-left hover:bg-[#EAF0F5] transition space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-[#3E362E] flex items-center gap-1.5 truncate">
+                    <span>🧳</span>
+                    <span class="truncate">${escapeHtml(g.tag)}</span>
+                  </div>
+                  <div class="text-[11px] font-mono text-[#526B80] mt-0.5">
+                    📅 ${dateSpan} · 共 ${g.items.length} 筆
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="text-right">
+                    <div class="text-[10px] font-bold text-[#526B80]">單趟總花費</div>
+                    <div class="text-base font-mono font-black text-[#3E362E]">$${g.total.toLocaleString()}</div>
+                  </div>
+                  <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[10px] text-[#526B80] ml-1"></i>
+                </div>
+              </div>
+
+              ${subBarHtml}
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${subChipsHtml}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#D6E0E8]/70">
+                ${payChips}
+              </div>
+            </button>
+            ${isExpanded ? `
+              <div class="px-3.5 pb-2 pt-1 bg-[#FFFDF9] border-t border-[#D6E0E8] divide-y divide-[#E6DDD0]">
+                ${g.items.map(r => renderSingleRecordRow(r, '')).join('')}
+              </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -2075,503 +2350,458 @@
 
     function jumpToLedgerWithFilter(paymentName) {
       switchTab('search');
-      resetSearchFilters();
-      document.getElementById('searchPaymentFilter').value = paymentName;
-      if (paymentName === '玉山卡') {
-        document.getElementById('searchPeriodFilter').value = cycleOffset === 0 ? 'ESUN_CURR' : 'ESUN_PREV';
-      } else if (paymentName === '台新卡') {
-        document.getElementById('searchPeriodFilter').value = cycleOffset === 0 ? 'TAISHIN_CURR' : 'TAISHIN_PREV';
+      const payFilter = document.getElementById('searchPaymentFilter');
+      if (payFilter) payFilter.value = paymentName;
+      renderSearchPage();
+    }
+
+    function jumpToUnreconciledCard(cardName) {
+      switchTab('search');
+      const payFilter = document.getElementById('searchPaymentFilter');
+      if (payFilter) payFilter.value = cardName;
+      renderSearchPage();
+      showToast(`已篩選出「${cardName}」明細，可直接點擊核對章唷！`, 'info');
+    }
+
+    // ==========================================
+    // 7. 明細帳本渲染 (renderLedger) & 搜尋花費渲染
+    // ==========================================
+    function getAllAvailableBookKeys() {
+      const keys = new Set();
+      const currentBook = getDefaultBookKeyForDate(new Date());
+      keys.add(currentBook);
+      records.forEach(r => {
+        const k = getDefaultBookKeyForRecord(r);
+        if (k) keys.add(k);
+      });
+      return Array.from(keys).sort((a, b) => b.localeCompare(a));
+    }
+
+    function populateBookMonthSelect() {
+      const select = document.getElementById('ledgerBookMonthSelect');
+      if (!select) return;
+      const prev = select.value;
+      const keys = getAllAvailableBookKeys();
+      select.innerHTML = keys.map(k => `<option value="${k}">${formatRocBookName(k)}</option>`).join('');
+      if (prev && keys.includes(prev)) {
+        select.value = prev;
+      } else {
+        select.value = getDefaultBookKeyForDate(new Date());
       }
-      renderSearchPage();
     }
 
-    function jumpToLedgerByType(typeVal) {
-      switchTab('search');
-      resetSearchFilters();
-      document.getElementById('searchTypeFilter').value = typeVal;
-      renderSearchPage();
-    }
-
-    function jumpToLedgerByCategory(catId) {
-      switchTab('search');
-      resetSearchFilters();
-      document.getElementById('searchCategoryFilter').value = catId;
-      renderSearchPage();
-    }
-
-    function toggleReconcileRecord(id) {
-      const rec = records.find(r => r.id === id);
-      if (!rec) return;
-      rec.reconciled = !rec.reconciled;
-      saveRecords();
+    function resetLedgerFilters() {
+      const select = document.getElementById('ledgerBookMonthSelect');
+      if (select) select.value = getDefaultBookKeyForDate(new Date());
+      ledgerFlatView = false;
+      const lbl = document.getElementById('toggleLedgerViewModeLabel');
+      if (lbl) lbl.textContent = '切換全部單筆';
       renderLedger();
-      renderSearchPage();
-      showStampToast(rec.reconciled ? '已蓋章 Check OK' : '已取消核對', rec.reconciled ? 'income' : 'expense');
     }
 
+    function toggleLedgerFlatView() {
+      ledgerFlatView = !ledgerFlatView;
+      const lbl = document.getElementById('toggleLedgerViewModeLabel');
+      if (lbl) lbl.textContent = ledgerFlatView ? '切換分類折疊' : '切換全部單筆';
+      renderLedger();
+    }
+
+    function toggleAnnualSummaryPanel() {
+      const panel = document.getElementById('annualSummaryPanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        renderAnnualSummaryList();
+      }
+    }
+
+    function renderAnnualSummaryList() {
+      const listEl = document.getElementById('annualSummaryList');
+      if (!listEl) return;
+      const keys = getAllAvailableBookKeys();
+      listEl.innerHTML = keys.map(k => {
+        const bookRecs = records.filter(r => getDefaultBookKeyForRecord(r) === k);
+        const inc = bookRecs.filter(r => r.type === 'income').reduce((s, r) => s + Number(r.amount || 0), 0);
+        const exp = bookRecs.filter(r => (r.type || 'expense') === 'expense').reduce((s, r) => s + Number(r.amount || 0), 0);
+        return `
+          <button type="button" onclick="selectBookMonthFromSummary('${k}')"
+            class="w-full py-2 px-2 flex items-center justify-between text-xs hover:bg-[#FFFDF9] transition text-left">
+            <span class="font-bold text-[#3E362E]">${formatRocBookName(k)}</span>
+            <span class="font-mono text-[11px]">
+              <span class="text-[#3B7A57]">+${inc.toLocaleString()}</span>
+              <span class="text-[#8C7D70] mx-1">/</span>
+              <span class="text-[#C85A32]">-${exp.toLocaleString()}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectBookMonthFromSummary(bookKey) {
+      const select = document.getElementById('ledgerBookMonthSelect');
+      if (select) select.value = bookKey;
+      const panel = document.getElementById('annualSummaryPanel');
+      if (panel) panel.classList.add('hidden');
+      renderLedger();
+    }
+
+    function renderLedger() {
+      const select = document.getElementById('ledgerBookMonthSelect');
+      const targetBook = (select && select.value) || getDefaultBookKeyForDate(new Date());
+      const bookRecords = records.filter(r => getDefaultBookKeyForRecord(r) === targetBook);
+
+      let totalIncome = 0;
+      let totalExpense = 0;
+      const payTotals = { '現金': 0, '玉山卡': 0, '台新卡': 0, '薪資扣除': 0, '其他卡': 0 };
+
+      bookRecords.forEach(r => {
+        const amt = Number(r.amount || 0);
+        if ((r.type || 'expense') === 'income') {
+          totalIncome += amt;
+        } else {
+          totalExpense += amt;
+          const p = r.payment || '現金';
+          if (Object.prototype.hasOwnProperty.call(payTotals, p)) payTotals[p] += amt;
+          else payTotals['其他卡'] += amt;
+        }
+      });
+
+      const net = totalIncome - totalExpense;
+      const incEl = document.getElementById('bookSummaryIncome');
+      const expEl = document.getElementById('bookSummaryExpense');
+      const netEl = document.getElementById('bookSummaryNet');
+      if (incEl) incEl.textContent = `+$${totalIncome.toLocaleString()}`;
+      if (expEl) expEl.textContent = `-$${totalExpense.toLocaleString()}`;
+      if (netEl) {
+        netEl.textContent = `${net >= 0 ? '+' : '-'}$${Math.abs(net).toLocaleString()}`;
+        netEl.className = `text-xs sm:text-sm font-mono font-bold ${net >= 0 ? 'text-[#3B7A57]' : 'text-[#C85A32]'}`;
+      }
+
+      // 渲染該月份帳本之現金、玉山卡、台新卡比例條狀圖
+      const breakdownEl = document.getElementById('bookPaymentBreakdown');
+      if (breakdownEl) {
+        const segments = [
+          { key: '現金', label: '💵 現金', color: 'bg-[#DFB768]', text: 'text-[#8A6B2E]', amt: payTotals['現金'] },
+          { key: '玉山卡', label: '🌿 玉山卡', color: 'bg-[#8FA88B]', text: 'text-[#4A6147]', amt: payTotals['玉山卡'] },
+          { key: '台新卡', label: '🍑 台新卡', color: 'bg-[#D98A6C]', text: 'text-[#9E5338]', amt: payTotals['台新卡'] }
+        ];
+        if (payTotals['薪資扣除'] > 0) {
+          segments.push({ key: '薪資扣除', label: '💼 薪資扣除', color: 'bg-[#7BA69E]', text: 'text-[#3F6B63]', amt: payTotals['薪資扣除'] });
+        }
+        if (payTotals['其他卡'] > 0) {
+          segments.push({ key: '其他卡', label: '💳 其他卡', color: 'bg-[#829BB0]', text: 'text-[#526B80]', amt: payTotals['其他卡'] });
+        }
+
+        const barHtml = totalExpense > 0
+          ? `<div class="w-full h-3 rounded-full bg-[#EFE7DB] overflow-hidden flex border border-[#E6DDD0]">
+              ${segments.filter(s => s.amt > 0).map(s => {
+                const pct = (s.amt / totalExpense) * 100;
+                return `<div class="h-full ${s.color} crayon-bar transition-all duration-300" style="width:${pct}%" title="${s.label}: $${s.amt.toLocaleString()} (${Math.round(pct)}%)"></div>`;
+              }).join('')}
+            </div>`
+          : `<div class="w-full h-2.5 rounded-full bg-[#EFE7DB] border border-[#E6DDD0]"></div>`;
+
+        const legendHtml = `
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+            ${segments.map(s => {
+              const pct = totalExpense > 0 ? Math.round((s.amt / totalExpense) * 100) : 0;
+              return `
+                <div class="flex items-center gap-1 font-bold ${s.text}">
+                  <span class="w-2 h-2 rounded-full ${s.color} inline-block"></span>
+                  <span>${s.label}</span>
+                  <span class="font-mono text-[#3E362E]">$${s.amt.toLocaleString()}</span>
+                  <span class="font-mono text-[10px] opacity-75">(${pct}%)</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        breakdownEl.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] font-bold text-[#8C7D70]">
+            <span>💳 通路支出比例（現金 / 玉山卡 / 台新卡）</span>
+            <span class="font-mono">總支出 $${totalExpense.toLocaleString()}</span>
+          </div>
+          ${barHtml}
+          ${legendHtml}
+        `;
+      }
+
+      const countText = document.getElementById('ledgerFilteredCountText');
+      const expText = document.getElementById('ledgerFilteredExpenseText');
+      const incText = document.getElementById('ledgerFilteredIncomeText');
+      if (countText) countText.textContent = `本帳本：${bookRecords.length} 筆`;
+      if (expText) expText.textContent = `支出 -$${totalExpense.toLocaleString()}`;
+      if (incText) incText.textContent = `收入 +$${totalIncome.toLocaleString()}`;
+
+      const listEl = document.getElementById('ledgerList');
+      if (!listEl) return;
+
+      if (bookRecords.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-[#8C7D70] bg-[#FAF6F0] rounded-2xl border border-dashed border-[#D8CEC0]">${formatRocBookName(targetBook)}目前還沒有紀錄唷 📒</div>`;
+        return;
+      }
+
+      if (ledgerFlatView) {
+        listEl.innerHTML = `<div class="bg-[#FFFDF9] rounded-2xl border border-[#E6DDD0] divide-y divide-[#E6DDD0] px-3">${bookRecords.map(r => renderSingleRecordRow(r, '')).join('')}</div>`;
+        return;
+      }
+
+      // 依收支與分類分組顯示
+      const groups = {};
+      bookRecords.forEach(r => {
+        const t = r.type || 'expense';
+        const key = `${t}::${r.category || '其他'}`;
+        if (!groups[key]) {
+          groups[key] = { key, type: t, category: r.category || '其他', total: 0, items: [] };
+        }
+        groups[key].total += Number(r.amount || 0);
+        groups[key].items.push(r);
+      });
+
+      const sortedGroups = Object.values(groups).sort((a, b) => {
+        if (a.type !== b.type) return a.type === 'expense' ? -1 : 1;
+        return b.total - a.total;
+      });
+
+      listEl.innerHTML = sortedGroups.map(g => {
+        const meta = getCategoryMeta(g.category, g.type);
+        const baseTotal = g.type === 'expense' ? totalExpense : totalIncome;
+        const pct = baseTotal > 0 ? Math.round((g.total / baseTotal) * 100) : 0;
+        const isExpanded = expandedLedgerGroups.has(g.key);
+
+        return `
+          <div class="rounded-2xl bg-[#FFFDF9] border border-[#E6DDD0] overflow-hidden">
+            <button type="button" onclick="toggleLedgerGroup('${escapeHtml(g.key)}')"
+              class="w-full p-3.5 text-left hover:bg-[#FAF6F0]/70 transition space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-1 rounded-xl border text-xs font-bold flex items-center gap-1 ${meta.stickerBg}">
+                    ${renderCategoryIcon(meta)}
+                    <span>${escapeHtml(meta.label)}</span>
+                  </span>
+                  <span class="text-[11px] font-bold text-[#8C7D70]">${g.items.length} 筆</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-mono font-bold text-sm ${g.type === 'income' ? 'text-[#3B7A57]' : 'text-[#3E362E]'}">
+                    ${g.type === 'income' ? '+' : '-'}$${g.total.toLocaleString()}
+                  </span>
+                  <span class="text-[11px] font-mono text-[#8C7D70]">(${pct}%)</span>
+                  <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[10px] text-[#8C7D70]"></i>
+                </div>
+              </div>
+              <div class="w-full h-2 bg-[#F5EFE6] rounded-full overflow-hidden">
+                <div class="h-full ${meta.barColor} crayon-bar rounded-full" style="width: ${Math.max(pct, 3)}%"></div>
+              </div>
+            </button>
+            ${isExpanded ? `
+              <div class="px-3.5 pb-2 pt-1 bg-[#FAF6F0]/60 border-t border-[#E6DDD0] divide-y divide-[#E6DDD0]">
+                ${g.items.map(r => renderSingleRecordRow(r, '')).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleLedgerGroup(key) {
+      if (expandedLedgerGroups.has(key)) expandedLedgerGroups.delete(key);
+      else expandedLedgerGroups.add(key);
+      renderLedger();
+    }
+
+    function highlightKeyword(text, keyword) {
+      const safe = escapeHtml(text);
+      if (!keyword) return safe;
+      const escapedKw = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return safe.replace(new RegExp(`(${escapedKw})`, 'gi'), '<mark class="bg-[#DFB768]/45 text-[#3E362E] px-0.5 rounded">$1</mark>');
+    }
+
+    function renderSingleRecordRow(r, keyword = '') {
+      const isIncome = (r.type || 'expense') === 'income';
+      const meta = getCategoryMeta(r.category, r.type || 'expense');
+      const isCard = ['玉山卡', '台新卡', '其他卡'].includes(r.payment);
+      const subMeta = r.tripSubCategory ? TRIP_SUB_CATEGORIES.find(s => s.id === r.tripSubCategory) : null;
+
+      return `
+        <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-mono text-[11px] text-[#8C7D70]">${escapeHtml(r.date)}</span>
+              <span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold inline-flex items-center gap-1 ${meta.stickerBg}">
+                ${renderCategoryIcon(meta, 'text-[11px]')}
+                <span>${highlightKeyword(meta.label, keyword)}</span>
+              </span>
+              ${subMeta ? `<span class="px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${subMeta.badgeBg}">${subMeta.emoji} ${highlightKeyword(subMeta.label, keyword)}</span>` : ''}
+              <span class="px-1.5 py-0.5 rounded-md bg-[#F5EFE6] text-[#3E362E] text-[10px] font-bold">${escapeHtml(r.payment || '現金')}</span>
+              ${r.tripTag ? `<span class="px-1.5 py-0.5 rounded-md bg-[#F2F5F8] border border-[#D6E0E8] text-[#526B80] text-[10px] font-bold">🧳 ${highlightKeyword(r.tripTag, keyword)}</span>` : ''}
+              ${r.deferNextCycle ? `<span class="stamp-badge text-[9px] font-bold text-[#8A6B2E] bg-[#FBF7EE]">順延下期</span>` : ''}
+              ${isCard ? `
+                <button type="button" onclick="toggleReconcileRecord('${r.id}')"
+                  class="stamp-badge text-[9px] font-black cursor-pointer transition ${
+                    r.reconciled ? 'text-[#3B7A57] bg-[#F3F6F2]' : 'text-[#8C7D70] bg-[#FAF6F0] opacity-75 hover:opacity-100'
+                  }">
+                  ${r.reconciled ? 'Check OK' : '未核對'}
+                </button>
+              ` : ''}
+            </div>
+            ${r.note ? `<div class="text-xs text-[#3E362E] font-medium truncate">${highlightKeyword(r.note, keyword)}</div>` : ''}
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono font-bold text-sm ${isIncome ? 'text-[#3B7A57]' : 'text-[#C85A32]'}">
+              ${isIncome ? '+' : '-'}$${Number(r.amount || 0).toLocaleString()}
+            </span>
+            <button type="button" onclick="openEditModal('${r.id}')" title="編輯"
+              class="w-7 h-7 rounded-lg bg-[#FAF6F0] hover:bg-[#F5EFE6] border border-[#E6DDD0] text-[#8C7D70] hover:text-[#3E362E] flex items-center justify-center transition">
+              <i class="fa-solid fa-pen text-[10px]"></i>
+            </button>
+            <button type="button" onclick="deleteRecord('${r.id}')" title="刪除"
+              class="w-7 h-7 rounded-lg bg-[#FAF1ED] hover:bg-[#F3DFD7] border border-[#EBD5CC] text-[#D98A6C] hover:text-[#9E5338] flex items-center justify-center transition">
+              <i class="fa-solid fa-trash-can text-[10px]"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 搜尋花費頁面邏輯
     function handleLedgerSearchInput() {
-      const val = (document.getElementById('ledgerSearchInput')?.value || '').trim();
+      const input = document.getElementById('ledgerSearchInput');
       const clearBtn = document.getElementById('clearSearchBtn');
-      if (clearBtn) {
-        if (val) clearBtn.classList.remove('hidden');
+      if (input && clearBtn) {
+        if (input.value.trim()) clearBtn.classList.remove('hidden');
         else clearBtn.classList.add('hidden');
       }
       renderSearchPage();
     }
 
     function clearLedgerSearch() {
-      const inputEl = document.getElementById('ledgerSearchInput');
-      if (inputEl) inputEl.value = '';
+      const input = document.getElementById('ledgerSearchInput');
       const clearBtn = document.getElementById('clearSearchBtn');
+      if (input) input.value = '';
       if (clearBtn) clearBtn.classList.add('hidden');
       renderSearchPage();
     }
 
-    function highlightKeyword(text, keyword) {
-      const safeText = escapeHtml(text);
-      if (!keyword) return safeText;
-      const escapedKw = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(`(${escapedKw})`, 'gi');
-      return safeText.replace(regex, '<mark class="bg-[#DFB768]/45 text-[#3E362E] px-0.5 rounded-xs font-black">$1</mark>');
-    }
+    function setSearchBookMode(mode) {
+      searchBookMode = mode;
+      const allBtn = document.getElementById('scopeAllBooksBtn');
+      const targetBtn = document.getElementById('scopeTargetBookBtn');
+      const targetSelect = document.getElementById('searchTargetBookSelect');
 
-    function renderLedger() {
-      const bookKey = document.getElementById('ledgerBookMonthSelect')?.value || getDefaultBookKeyForDate(new Date());
-
-      // 篩選出屬於該歸檔月份帳本的明細
-      const bookRecords = records.filter(r => {
-        if (bookKey === 'ALL') return true;
-        return r.settledBook
-          ? r.settledBook === bookKey
-          : getDefaultBookKeyForRecord(r) === bookKey;
-      });
-
-      // 計算該歸檔月份帳本的收入、支出與結餘
-      let bookIncome = 0;
-      let bookExpense = 0;
-      bookRecords.forEach(r => {
-        const amt = Number(r.amount) || 0;
-        if ((r.type || 'expense') === 'income') bookIncome += amt;
-        else bookExpense += amt;
-      });
-      const bookNet = bookIncome - bookExpense;
-
-      const bookIncEl = document.getElementById('bookSummaryIncome');
-      const bookExpEl = document.getElementById('bookSummaryExpense');
-      const bookNetEl = document.getElementById('bookSummaryNet');
-      if (bookIncEl) bookIncEl.textContent = `+$${bookIncome.toLocaleString()}`;
-      if (bookExpEl) bookExpEl.textContent = `-$${bookExpense.toLocaleString()}`;
-      if (bookNetEl) {
-        bookNetEl.textContent = `${bookNet >= 0 ? '' : '-'}$${Math.abs(bookNet).toLocaleString()}`;
-        bookNetEl.className = `text-xs sm:text-sm font-mono font-bold ${bookNet >= 0 ? 'text-[#3B7A57]' : 'text-[#C85A32]'}`;
-      }
-
-      // 統計該月份帳本內各支付方式（現金、玉山卡、台新卡、薪資扣除、其他卡）支出金額與比例條狀圖
-      const breakdownEl = document.getElementById('bookPaymentBreakdown');
-      if (breakdownEl) {
-        const payTotals = { '現金': 0, '玉山卡': 0, '台新卡': 0, '薪資扣除': 0, '其他卡': 0 };
-        let totalPayExp = 0;
-        bookRecords.forEach(r => {
-          if ((r.type || 'expense') !== 'expense') return;
-          const p = r.payment || '現金';
-          const amt = Number(r.amount) || 0;
-          payTotals[p] = (payTotals[p] || 0) + amt;
-          totalPayExp += amt;
-        });
-
-        const channels = [
-          { key: '現金', label: '💵 現金', barCls: 'bg-[#DFB768]', textCls: 'text-[#8A6B2E]', alwaysShow: true },
-          { key: '玉山卡', label: '🌿 玉山卡', barCls: 'bg-[#8FA88B]', textCls: 'text-[#4A6147]', alwaysShow: true },
-          { key: '台新卡', label: '🍑 台新卡', barCls: 'bg-[#D98A6C]', textCls: 'text-[#9E5338]', alwaysShow: true },
-          { key: '薪資扣除', label: '💼 薪資扣除', barCls: 'bg-[#7BA69E]', textCls: 'text-[#3F6B63]', alwaysShow: false },
-          { key: '其他卡', label: '💳 其他卡', barCls: 'bg-[#829BB0]', textCls: 'text-[#526B80]', alwaysShow: false }
-        ].filter(c => c.alwaysShow || (payTotals[c.key] || 0) > 0);
-
-        const barSegmentsHtml = totalPayExp > 0
-          ? channels
-              .filter(c => (payTotals[c.key] || 0) > 0)
-              .map(c => {
-                const pct = ((payTotals[c.key] || 0) / totalPayExp) * 100;
-                return `<div class="h-full ${c.barCls} crayon-bar transition-all duration-300" style="width: ${pct}%" title="${c.label} $${(payTotals[c.key] || 0).toLocaleString()} (${Math.round(pct)}%)"></div>`;
-              })
-              .join('')
-          : '';
-
-        const legendHtml = channels.map(c => {
-          const val = payTotals[c.key] || 0;
-          const pct = totalPayExp > 0 ? Math.round((val / totalPayExp) * 100) : 0;
-          return `
-            <div class="flex items-center justify-between text-[11px] font-bold">
-              <span class="flex items-center gap-1.5 ${c.textCls}">
-                <span class="w-2.5 h-2.5 rounded-full ${c.barCls} shrink-0"></span>
-                <span>${c.label}</span>
-              </span>
-              <span class="font-mono tabular-nums text-[#3E362E]">
-                $${val.toLocaleString()} <span class="text-[#8C7D70] font-normal">(${pct}%)</span>
-              </span>
-            </div>
-          `;
-        }).join('');
-
-        breakdownEl.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] font-bold text-[#8C7D70]">
-            <span>💳 通路支出比例</span>
-            <span class="font-mono text-[#3E362E]">合計 $${totalPayExp.toLocaleString()}</span>
-          </div>
-          <div class="w-full h-3 bg-[#F5EFE6] rounded-full overflow-hidden border border-[#E6DDD0] flex">
-            ${barSegmentsHtml}
-          </div>
-          <div class="grid grid-cols-1 gap-1 pt-0.5">
-            ${legendHtml}
-          </div>
-        `;
-      }
-
-      const selectEl = document.getElementById('ledgerBookMonthSelect');
-      if (selectEl) {
-        const keys = Array.from(selectEl.options).map(o => o.value).filter(v => v !== 'ALL');
-        renderAnnualSummaryList(keys);
-      }
-
-      const listEl = document.getElementById('ledgerList');
-      updateLedgerFilteredSummary(bookRecords, '');
-      if (bookRecords.length === 0) {
-        const bookLabelText = bookKey === 'ALL' ? '所有月份' : formatRocBookName(bookKey);
-        listEl.innerHTML = `<div class="py-10 text-center text-xs text-[#8C7D70]">「${bookLabelText}」目前還沒有收支紀錄唷 📒</div>`;
-        return;
-      }
-
-      // 若手動切換「全部單筆」，直接展開顯示所有單筆明細
-      if (ledgerFlatView) {
-        listEl.className = 'mt-3 divide-y divide-[#E6DDD0]';
-        listEl.innerHTML = bookRecords.map(r => renderSingleLedgerRow(r, '', bookKey === 'ALL', bookKey)).join('');
-        return;
-      }
-
-      // 預設模式：分類明細收入 & 支出結構比例進度條（點擊分類列才展開細項）
-      listEl.className = 'mt-3 space-y-3.5';
-      const incomeItems = bookRecords.filter(r => (r.type || 'expense') === 'income');
-      const expenseItems = bookRecords.filter(r => (r.type || 'expense') !== 'income');
-
-      const sectionsHtml = [];
-      if (expenseItems.length > 0) {
-        sectionsHtml.push(renderCategoryGroupSection('expense', expenseItems, '', bookKey === 'ALL', bookKey));
-      }
-      if (incomeItems.length > 0) {
-        sectionsHtml.push(renderCategoryGroupSection('income', incomeItems, '', bookKey === 'ALL', bookKey));
-      }
-
-      listEl.innerHTML = sectionsHtml.join('');
-    }
-
-    // 獨立分頁 4：搜尋花費渲染
-    function renderSearchPage() {
-      const listEl = document.getElementById('searchResultList');
-      if (!listEl) return;
-
-      const rawKeyword = (document.getElementById('ledgerSearchInput')?.value || '').trim();
-      const keyword = rawKeyword.toLowerCase();
-      const periodFilter = document.getElementById('searchPeriodFilter')?.value || 'ALL';
-      const typeFilter = document.getElementById('searchTypeFilter')?.value || 'ALL';
-      const paymentFilter = document.getElementById('searchPaymentFilter')?.value || 'ALL';
-      const categoryFilter = document.getElementById('searchCategoryFilter')?.value || 'ALL';
-
-      const activeSearchBook = searchAllHistory
-        ? 'ALL'
-        : (searchTargetBookKey || getDefaultBookKeyForDate(new Date()));
-
-      const currCycles = getBillingCycles(0);
-      const prevCycles = getBillingCycles(-1);
-
-      const filtered = records.filter(r => {
-        const rType = r.type || 'expense';
-        const cardDt = getEffectiveCardDate(r);
-
-        if (periodFilter === 'ESUN_CURR') {
-          if (r.payment !== '玉山卡' || cardDt < currCycles.esunStart || cardDt > currCycles.esunEnd) return false;
-        } else if (periodFilter === 'ESUN_PREV') {
-          if (r.payment !== '玉山卡' || cardDt < prevCycles.esunStart || cardDt > prevCycles.esunEnd) return false;
-        } else if (periodFilter === 'TAISHIN_CURR') {
-          if (r.payment !== '台新卡' || cardDt < currCycles.taishinStart || cardDt > currCycles.taishinEnd) return false;
-        } else if (periodFilter === 'TAISHIN_PREV') {
-          if (r.payment !== '台新卡' || cardDt < prevCycles.taishinStart || cardDt > prevCycles.taishinEnd) return false;
-        } else {
-          if (!searchAllHistory && activeSearchBook !== 'ALL') {
-            const belongsToSearchBook = r.settledBook
-              ? r.settledBook === activeSearchBook
-              : getDefaultBookKeyForRecord(r) === activeSearchBook;
-            if (!belongsToSearchBook) return false;
-          }
-          if (periodFilter === 'SETTLED_ONLY' && !r.settledBook) return false;
-          if (periodFilter === 'UNSETTLED_ONLY' && r.settledBook) return false;
+      if (mode === 'ALL') {
+        if (allBtn) allBtn.className = 'px-2.5 py-1 rounded-lg bg-[#3E362E] text-[#FFFDF9] shadow-2xs transition';
+        if (targetBtn) targetBtn.className = 'px-2.5 py-1 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
+        if (targetSelect) targetSelect.classList.add('hidden');
+      } else {
+        if (targetBtn) targetBtn.className = 'px-2.5 py-1 rounded-lg bg-[#3E362E] text-[#FFFDF9] shadow-2xs transition';
+        if (allBtn) allBtn.className = 'px-2.5 py-1 rounded-lg text-[#8C7D70] hover:text-[#3E362E] transition';
+        if (targetSelect) {
+          populateSearchTargetBookSelect();
+          targetSelect.classList.remove('hidden');
         }
+      }
+      renderSearchPage();
+    }
 
+    function populateSearchTargetBookSelect() {
+      const sel = document.getElementById('searchTargetBookSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      const keys = getAllAvailableBookKeys();
+      sel.innerHTML = keys.map(k => `<option value="${k}">${formatRocBookName(k)}</option>`).join('');
+      if (prev && keys.includes(prev)) sel.value = prev;
+    }
+
+    function handleSearchTargetBookChange() {
+      renderSearchPage();
+    }
+
+    function resetSearchFilters() {
+      clearLedgerSearch();
+      setSearchBookMode('ALL');
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal('searchTypeFilter', 'ALL');
+      setVal('searchPeriodFilter', 'ALL');
+      setVal('searchCategoryFilter', 'ALL');
+      setVal('searchPaymentFilter', 'ALL');
+      renderSearchPage();
+    }
+
+    function renderSearchPage() {
+      const kw = (document.getElementById('ledgerSearchInput')?.value || '').trim().toLowerCase();
+      const typeFilter = document.getElementById('searchTypeFilter')?.value || 'ALL';
+      const periodFilter = document.getElementById('searchPeriodFilter')?.value || 'ALL';
+      const catFilter = document.getElementById('searchCategoryFilter')?.value || 'ALL';
+      const payFilter = document.getElementById('searchPaymentFilter')?.value || 'ALL';
+      const targetBook = document.getElementById('searchTargetBookSelect')?.value || '';
+
+      const results = records.filter(r => {
+        const rType = r.type || 'expense';
+        const rBook = getDefaultBookKeyForRecord(r);
+        if (searchBookMode === 'TARGET' && targetBook && rBook !== targetBook) return false;
         if (typeFilter !== 'ALL' && rType !== typeFilter) return false;
-        if (paymentFilter !== 'ALL' && r.payment !== paymentFilter) return false;
-        if (categoryFilter !== 'ALL' && r.category !== categoryFilter) return false;
+        if (catFilter !== 'ALL' && r.category !== catFilter) return false;
+        if (payFilter !== 'ALL') {
+          if (payFilter === '其他') {
+            if (!['其他', '其他卡', '銀行轉帳', '信用卡回饋'].includes(r.payment)) return false;
+          } else if (r.payment !== payFilter) {
+            return false;
+          }
+        }
+        if (periodFilter === 'SETTLED_ONLY' && !r.settledBook) return false;
+        if (periodFilter === 'UNSETTLED_ONLY' && r.settledBook) return false;
+        if (periodFilter === 'ESUN_CURR' && !(r.payment === '玉山卡' && isRecordInCycle(r, 29, 0))) return false;
+        if (periodFilter === 'ESUN_PREV' && !(r.payment === '玉山卡' && isRecordInCycle(r, 29, -1))) return false;
+        if (periodFilter === 'TAISHIN_CURR' && !(r.payment === '台新卡' && isRecordInCycle(r, 8, 0))) return false;
+        if (periodFilter === 'TAISHIN_PREV' && !(r.payment === '台新卡' && isRecordInCycle(r, 8, -1))) return false;
 
-        if (keyword) {
-          const bookLabel = formatRocBookName(r.settledBook || getDefaultBookKeyForRecord(r));
-          const dogAlias = r.category === '包子' ? '黑貴賓 狗 毛孩' : '';
-          const hay = `${r.note || ''} ${r.category} ${dogAlias} ${r.payment} ${r.date} ${bookLabel}`.toLowerCase();
-          if (!hay.includes(keyword)) return false;
+        if (kw) {
+          const bookName = formatRocBookName(rBook).toLowerCase();
+          const hay = `${r.date} ${r.category} ${r.payment} ${r.note || ''} ${r.tripTag || ''} ${r.tripSubCategory || ''} ${r.amount} ${bookName}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
         }
         return true;
       });
 
-      const matchedExp = filtered.filter(r => (r.type || 'expense') === 'expense').reduce((s, r) => s + (Number(r.amount) || 0), 0);
-      const matchedInc = filtered.filter(r => (r.type || 'expense') === 'income').reduce((s, r) => s + (Number(r.amount) || 0), 0);
-
-      const scopeBadgeEl = document.getElementById('searchScopeBadge');
-      if (scopeBadgeEl) {
-        scopeBadgeEl.textContent = searchAllHistory
-          ? '📚 所有帳本'
-          : `🎯 指定帳本：${formatRocBookName(activeSearchBook)}`;
+      const scopeBadge = document.getElementById('searchScopeBadge');
+      if (scopeBadge) {
+        scopeBadge.textContent = searchBookMode === 'TARGET' && targetBook
+          ? `🎯 ${formatRocBookName(targetBook)}`
+          : '📚 所有帳本';
       }
-      const countEl = document.getElementById('searchResultCountText');
-      if (countEl) countEl.textContent = `共 ${filtered.length} 筆`;
-      const expEl = document.getElementById('searchResultExpenseText');
-      if (expEl) expEl.textContent = `支出 -$${matchedExp.toLocaleString()}`;
-      const incEl = document.getElementById('searchResultIncomeText');
-      if (incEl) incEl.textContent = `收入 +$${matchedInc.toLocaleString()}`;
 
-      if (filtered.length === 0) {
-        const bookLabelText = searchAllHistory ? '所有帳本' : formatRocBookName(activeSearchBook);
-        const emptyHint = keyword
-          ? `在「${bookLabelText}」找不到包含「${escapeHtml(rawKeyword)}」的紀錄唷 📒`
-          : `在「${bookLabelText}」沒有符合篩選條件的紀錄唷 📒`;
-        listEl.innerHTML = `<div class="py-10 text-center text-xs text-[#8C7D70]">${emptyHint}</div>`;
+      const expSum = results.filter(r => (r.type || 'expense') === 'expense').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const incSum = results.filter(r => r.type === 'income').reduce((s, r) => s + Number(r.amount || 0), 0);
+
+      const countEl = document.getElementById('searchResultCountText');
+      const expEl = document.getElementById('searchResultExpenseText');
+      const incEl = document.getElementById('searchResultIncomeText');
+      if (countEl) countEl.textContent = `共 ${results.length} 筆`;
+      if (expEl) expEl.textContent = `支出 -$${expSum.toLocaleString()}`;
+      if (incEl) incEl.textContent = `收入 +$${incSum.toLocaleString()}`;
+
+      const listEl = document.getElementById('searchResultList');
+      if (!listEl) return;
+      if (results.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-[#8C7D70]">找不到符合條件的帳目紀錄 🔍</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered
-        .map(r => renderSingleLedgerRow(r, rawKeyword, searchAllHistory, activeSearchBook))
-        .join('');
-    }
-
-    function resetSearchFilters() {
-      const searchInput = document.getElementById('ledgerSearchInput');
-      if (searchInput) searchInput.value = '';
-      const clearBtn = document.getElementById('clearSearchBtn');
-      if (clearBtn) clearBtn.classList.add('hidden');
-      const periodSel = document.getElementById('searchPeriodFilter');
-      if (periodSel) periodSel.value = 'ALL';
-      const typeSel = document.getElementById('searchTypeFilter');
-      if (typeSel) typeSel.value = 'ALL';
-      const paySel = document.getElementById('searchPaymentFilter');
-      if (paySel) paySel.value = 'ALL';
-      const catSel = document.getElementById('searchCategoryFilter');
-      if (catSel) catSel.value = 'ALL';
-      searchAllHistory = true;
-      updateSearchScopeUI();
-      renderSearchPage();
-    }
-
-    function renderCategoryGroupSection(groupType, items, rawKeyword, isGlobalKeywordSearch, bookKey) {
-      const isIncome = groupType === 'income';
-      const catList = isIncome ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-      const sectionTotal = items.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-
-      // 依分類彙整金額與筆數
-      const groupMap = {};
-      items.forEach(r => {
-        if (!groupMap[r.category]) groupMap[r.category] = [];
-        groupMap[r.category].push(r);
-      });
-
-      const sortedGroups = Object.keys(groupMap)
-        .map(catId => {
-          const recs = groupMap[catId];
-          const total = recs.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-          const catObj = catList.find(c => c.id === catId) || {
-            id: catId,
-            label: catId,
-            emoji: '✨',
-            stickerBg: 'bg-[#FAF6F0] text-[#3E362E] border-[#E6DDD0]',
-            barColor: isIncome ? 'bg-[#8FA88B]' : 'bg-[#C8A98E]'
-          };
-          return { catId, catObj, recs, total };
-        })
-        .sort((a, b) => b.total - a.total);
-
-      const headerBg = isIncome
-        ? 'bg-[#F3F6F2] border-[#D4DFD1] text-[#3B7A57]'
-        : 'bg-[#FAF1ED] border-[#EBD5CC] text-[#C85A32]';
-
-      const rowsHtml = sortedGroups.map(g => {
-        const groupKey = `${groupType}:${g.catId}`;
-        const isExpanded = expandedLedgerGroups.has(groupKey);
-        const pct = sectionTotal > 0 ? Math.round((g.total / sectionTotal) * 100) : 0;
-        const barColor = g.catObj.barColor || (isIncome ? 'bg-[#8FA88B]' : 'bg-[#C8A98E]');
-
+      listEl.innerHTML = results.map(r => {
+        const bookTag = formatRocBookName(getDefaultBookKeyForRecord(r));
         return `
-          <div class="bg-[#FFFDF9] border border-[#E6DDD0] rounded-2xl overflow-hidden transition">
-            <button type="button" onclick="toggleLedgerCategoryGroup('${groupKey}')"
-              class="w-full px-3.5 py-3 text-left hover:bg-[#FAF6F0]/70 transition group">
-              <div class="flex items-center justify-between text-xs mb-1.5">
-                <span class="font-bold text-[#3E362E] flex items-center gap-1.5 group-hover:text-[#D98A6C] transition">
-                  ${renderCategoryIcon(g.catObj, 'text-sm')}
-                  <span>${escapeHtml(g.catObj.label)}</span>
-                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#F5EFE6] text-[#8C7D70]">${g.recs.length} 筆</span>
-                </span>
-                <span class="flex items-center gap-1.5 font-mono font-bold ${isIncome ? 'text-[#3B7A57]' : 'text-[#3E362E]'}">
-                  <span>${isIncome ? '+' : ''}$${g.total.toLocaleString()}</span>
-                  <span class="text-[#8C7D70] font-normal">(${pct}%)</span>
-                  <i class="fa-solid fa-chevron-down text-[10px] text-[#8C7D70] ml-0.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}"></i>
-                </span>
-              </div>
-              <div class="w-full h-2.5 bg-[#F5EFE6] rounded-full overflow-hidden border border-[#E6DDD0]">
-                <div class="h-full ${barColor} crayon-bar rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-              </div>
-            </button>
-
-            ${isExpanded ? `
-              <div class="px-3.5 pb-2 pt-1 bg-[#FAF6F0]/60 border-t border-[#E6DDD0] divide-y divide-[#E6DDD0]">
-                ${g.recs.map(r => renderSingleLedgerRow(r, rawKeyword, isGlobalKeywordSearch, bookKey)).join('')}
-              </div>
-            ` : ''}
+          <div>
+            <div class="pt-2 text-[10px] font-bold text-[#8A6B2E]">📒 ${bookTag}</div>
+            ${renderSingleRecordRow(r, kw)}
           </div>
         `;
       }).join('');
-
-      return `
-        <div class="space-y-2">
-          <div class="px-3.5 py-2 rounded-xl border ${headerBg} flex items-center justify-between gap-2 text-xs font-bold">
-            <span class="flex items-center gap-1.5 min-w-0">
-              <span class="shrink-0">${isIncome ? '💰' : '💸'}</span>
-              <span class="truncate">${isIncome ? '分類明細 · 收入結構' : '分類明細 · 支出結構'}</span>
-            </span>
-            <span class="font-mono tabular-nums text-right shrink-0">${isIncome ? '+' : '-'}$${sectionTotal.toLocaleString()}</span>
-          </div>
-          <div class="space-y-2.5">
-            ${rowsHtml}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderSingleLedgerRow(r, rawKeyword, isGlobalKeywordSearch, bookKey) {
-      const rType = r.type || 'expense';
-      const catList = rType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-      const catObj = catList.find(c => c.id === r.category) || { label: r.category, emoji: '✨', stickerBg: 'bg-[#FAF6F0] text-[#3E362E] border-[#E6DDD0]' };
-      const isCard = rType === 'expense' && (r.payment === '玉山卡' || r.payment === '台新卡' || r.payment === '其他卡');
-      const bookName = formatRocBookName(r.settledBook || getDefaultBookKeyForRecord(r));
-
-      let paymentBadgeClass = 'bg-[#FAF6F0] text-[#8C7D70] border-[#E6DDD0]';
-      if (r.payment === '玉山卡') paymentBadgeClass = 'bg-[#F3F6F2] text-[#4A6147] border-[#D4DFD1]';
-      else if (r.payment === '台新卡') paymentBadgeClass = 'bg-[#FAF1ED] text-[#9E5338] border-[#EBD5CC]';
-      else if (r.payment === '現金') paymentBadgeClass = 'bg-[#FBF7EE] text-[#8A6B2E] border-[#EBE0C9]';
-      else if (r.payment === '薪資扣除') paymentBadgeClass = 'bg-[#F1F7F6] text-[#3F6B63] border-[#CFE0DD]';
-      else if (r.payment === '其他卡' || r.payment === '其他') paymentBadgeClass = 'bg-[#F2F5F8] text-[#526B80] border-[#D6E0E8]';
-
-      const titleHtml = r.note
-        ? highlightKeyword(r.note, rawKeyword)
-        : highlightKeyword(r.category, rawKeyword);
-
-      return `
-        <div class="py-3 flex items-start justify-between gap-2.5 group">
-          <div class="flex items-start gap-2.5 min-w-0 flex-1">
-            <div class="w-9 h-9 rounded-2xl border ${catObj.stickerBg} flex items-center justify-center shrink-0 mt-0.5">
-              ${renderCategoryIcon(catObj, 'text-base')}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-sm font-bold text-[#3E362E] break-all">${titleHtml}</span>
-                ${r.note ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#F5EFE6] text-[#8C7D70]">${highlightKeyword(r.category, rawKeyword)}</span>` : ''}
-                ${r.deferNextCycle ? `<span class="stamp-badge text-[9px] font-bold text-[#8A6B2E] bg-[#FBF7EE]">順延下期</span>` : ''}
-                ${r.settledBook ? `<span class="stamp-badge text-[9px] font-bold text-[#3B7A57] bg-[#F3F6F2]">已歸檔·${formatRocBookName(r.settledBook)}</span>` : ''}
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] text-[#8C7D70]">
-                <span class="font-mono">${r.date}</span>
-                <span class="px-1.5 py-0.5 rounded-md border font-bold text-[10px] ${paymentBadgeClass}">${escapeHtml(r.payment)}</span>
-                ${(isGlobalKeywordSearch || bookKey === 'ALL') ? `<span class="text-[10px] text-[#8A6B2E] font-bold">📘 ${bookName}</span>` : ''}
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-col items-end gap-1.5 shrink-0">
-            <div class="font-mono font-bold text-sm ${rType === 'income' ? 'text-[#3B7A57]' : 'text-[#C85A32]'}">
-              ${rType === 'income' ? '+' : '-'}$${Number(r.amount).toLocaleString()}
-            </div>
-            <div class="flex items-center gap-1">
-              ${isCard ? `
-                <button type="button" onclick="toggleReconcileRecord('${r.id}')" title="${r.reconciled ? '已核對無誤' : '點擊標記已核對'}"
-                  class="px-1.5 py-0.5 rounded-lg border text-[10px] font-bold transition ${
-                    r.reconciled
-                      ? 'bg-[#F3F6F2] text-[#3B7A57] border-[#8FA88B]'
-                      : 'bg-[#FAF6F0] text-[#8C7D70] border-[#E6DDD0] hover:border-[#8FA88B]'
-                  }">
-                  ${r.reconciled ? '✅ OK' : '核對'}
-                </button>
-              ` : ''}
-              <button type="button" onclick="openEditModal('${r.id}')" title="編輯"
-                class="w-7 h-7 rounded-lg bg-[#FAF6F0] hover:bg-[#F5EFE6] border border-[#E6DDD0] text-[#8C7D70] hover:text-[#3E362E] flex items-center justify-center text-xs transition">
-                <i class="fa-solid fa-pen"></i>
-              </button>
-              <button type="button" onclick="confirmDeleteRecord('${r.id}')" title="刪除"
-                class="w-7 h-7 rounded-lg bg-[#FAF6F0] hover:bg-[#FAF1ED] border border-[#E6DDD0] text-[#8C7D70] hover:text-[#D98A6C] flex items-center justify-center text-xs transition">
-                <i class="fa-solid fa-trash"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function toggleLedgerCategoryGroup(groupKey) {
-      if (expandedLedgerGroups.has(groupKey)) {
-        expandedLedgerGroups.delete(groupKey);
-      } else {
-        expandedLedgerGroups.add(groupKey);
-      }
-      renderLedger();
-    }
-
-    function toggleLedgerFlatView() {
-      ledgerFlatView = !ledgerFlatView;
-      const label = document.getElementById('toggleLedgerViewModeLabel');
-      if (label) {
-        label.textContent = ledgerFlatView ? '返回分類彙整' : '切換全部單筆';
-      }
-      renderLedger();
-    }
-
-    function updateLedgerFilteredSummary(filtered, rawKeyword) {
-      const countEl = document.getElementById('ledgerFilteredCountText');
-      const expEl = document.getElementById('ledgerFilteredExpenseText');
-      const incEl = document.getElementById('ledgerFilteredIncomeText');
-      const toggleBtn = document.getElementById('toggleLedgerViewModeBtn');
-      if (!countEl || !expEl || !incEl) return;
-
-      let filteredExp = 0;
-      let filteredInc = 0;
-      filtered.forEach(r => {
-        const amt = Number(r.amount) || 0;
-        if ((r.type || 'expense') === 'income') filteredInc += amt;
-        else filteredExp += amt;
-      });
-
-      countEl.textContent = `本帳本：${filtered.length} 筆`;
-      expEl.textContent = `支出 -$${filteredExp.toLocaleString()}`;
-      incEl.textContent = `收入 +$${filteredInc.toLocaleString()}`;
-
-      if (toggleBtn) {
-        if (rawKeyword) toggleBtn.classList.add('hidden');
-        else toggleBtn.classList.remove('hidden');
-      }
-    }
-
-    function resetLedgerFilters() {
-      document.getElementById('ledgerBookMonthSelect').value = getDefaultBookKeyForDate(new Date());
-      ledgerFlatView = false;
-      expandedLedgerGroups.clear();
-      const label = document.getElementById('toggleLedgerViewModeLabel');
-      if (label) label.textContent = '切換全部單筆';
-      renderLedger();
     }
 
     // ==========================================
-    // 7. 單筆編輯與刪除視窗控制
+    // 8. 單筆編輯彈窗 (Edit Modal)
     // ==========================================
     function openEditModal(id) {
       const rec = records.find(r => r.id === id);
@@ -2581,31 +2811,33 @@
       document.getElementById('editDateInput').value = rec.date;
       document.getElementById('editAmountInput').value = rec.amount;
       document.getElementById('editNoteInput').value = rec.note || '';
+      document.getElementById('editDeferCycleInput').checked = Boolean(rec.deferNextCycle);
+      document.getElementById('editReconcileInput').checked = Boolean(rec.reconciled);
+      const editTripInput = document.getElementById('editTripTagInput');
+      if (editTripInput) editTripInput.value = rec.tripTag || '';
 
       editEntryType = rec.type || 'expense';
-      editCategory = rec.category;
-      editPayment = rec.payment;
-
-      setEditEntryType(editEntryType, true);
-
-      const deferCb = document.getElementById('editDeferCycleInput');
-      if (deferCb) deferCb.checked = Boolean(rec.deferNextCycle);
-
-      const recCb = document.getElementById('editReconcileInput');
-      if (recCb) recCb.checked = Boolean(rec.reconciled);
-
-      const settledSel = document.getElementById('editSettledBookSelect');
-      if (settledSel) {
-        const keySet = new Set(getAllAvailableBookKeys());
-        if (rec.settledBook) keySet.add(rec.settledBook);
-        const keys = Array.from(keySet).sort((a, b) => b.localeCompare(a));
-        settledSel.innerHTML = [
-          `<option value="">⏳ 未歸檔（依日期自動歸入預設月份）</option>`,
-          ...keys.map(k => `<option value="${k}">📦 歸檔至 ${formatRocBookName(k)}</option>`)
+      editSelectedCategory = rec.category || (editEntryType === 'expense' ? EXPENSE_CATEGORIES[0].id : INCOME_CATEGORIES[0].id);
+      editSelectedPayment = rec.payment || '現金';
+      editSelectedTripSubCategory = rec.tripSubCategory || '機票';
+      // 填充歸屬帳本選單
+      const bookSelect = document.getElementById('editSettledBookSelect');
+      if (bookSelect) {
+        const keys = new Set(getAllAvailableBookKeys());
+        const now = new Date();
+        for (let i = -3; i <= 3; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+          keys.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+        }
+        const sortedKeys = Array.from(keys).sort((a, b) => b.localeCompare(a));
+        bookSelect.innerHTML = [
+          `<option value="">🔄 自動依結帳週期判斷</option>`,
+          ...sortedKeys.map(k => `<option value="${k}">📦 指定歸入：${formatRocBookName(k)}</option>`)
         ].join('');
-        settledSel.value = rec.settledBook || '';
+        bookSelect.value = rec.settledBook || '';
       }
 
+      renderEditModalPills();
       const modal = document.getElementById('editModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2617,126 +2849,180 @@
       modal.classList.remove('flex');
     }
 
-    function setEditEntryType(type, preserveSelection = false) {
+    function setEditEntryType(type) {
       editEntryType = type;
-      const expBtn = document.getElementById('editTypeExpenseBtn');
-      const incBtn = document.getElementById('editTypeIncomeBtn');
-      if (type === 'expense') {
-        expBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#3E362E] text-[#FFFDF9] transition';
-        incBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#8C7D70] transition';
-        if (!preserveSelection) {
-          editCategory = EXPENSE_CATEGORIES[0].id;
-          editPayment = EXPENSE_PAYMENTS[0].id;
-        }
-      } else {
-        incBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#3B7A57] text-[#FFFDF9] transition';
-        expBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#8C7D70] transition';
-        if (!preserveSelection) {
-          editCategory = INCOME_CATEGORIES[0].id;
-          editPayment = INCOME_PAYMENTS[0].id;
-        }
-      }
-      renderEditPills();
+      editSelectedCategory = type === 'expense' ? EXPENSE_CATEGORIES[0].id : INCOME_CATEGORIES[0].id;
+      editSelectedPayment = type === 'expense' ? EXPENSE_PAYMENTS[0].id : INCOME_PAYMENTS[0].id;
+      renderEditModalPills();
     }
 
-    function renderEditPills() {
-      const catEl = document.getElementById('editCategoryPills');
-      const payEl = document.getElementById('editPaymentPills');
+    function selectEditCategory(catId) {
+      editSelectedCategory = catId;
+      renderEditModalPills();
+    }
+
+    function selectEditPayment(payId) {
+      editSelectedPayment = payId;
+      renderEditModalPills();
+    }
+
+    function selectEditTripSubCategory(subId) {
+      editSelectedTripSubCategory = subId;
+      renderEditModalPills();
+    }
+
+    function renderEditModalPills() {
+      const expBtn = document.getElementById('editTypeExpenseBtn');
+      const incBtn = document.getElementById('editTypeIncomeBtn');
+      if (expBtn && incBtn) {
+        if (editEntryType === 'expense') {
+          expBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#3E362E] text-[#FFFDF9] transition';
+          incBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#8C7D70] transition';
+        } else {
+          incBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-[#3B7A57] text-[#FFFDF9] transition';
+          expBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-[#8C7D70] transition';
+        }
+      }
+
+      const catWrap = document.getElementById('editCategoryPills');
+      const payWrap = document.getElementById('editPaymentPills');
       const cats = editEntryType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
       const pays = editEntryType === 'expense' ? EXPENSE_PAYMENTS : INCOME_PAYMENTS;
 
-      catEl.className = editEntryType === 'expense'
-        ? 'grid grid-cols-4 gap-1.5'
-        : 'grid grid-cols-3 gap-1.5';
-      catEl.innerHTML = cats.map(c => `
-        <button type="button" onclick="editCategory='${c.id}';renderEditPills()"
-          class="py-1.5 px-1 rounded-xl border text-[11px] font-bold flex flex-col items-center gap-0.5 ${
-            editCategory === c.id ? c.activeBg : 'bg-[#FAF6F0] text-[#3E362E] border-[#E6DDD0]'
-          }">
-          ${renderCategoryIcon(c, 'text-sm')}<span>${c.label}</span>
-        </button>
-      `).join('');
+      if (catWrap) {
+        catWrap.className = 'flex flex-wrap gap-1.5';
+        catWrap.innerHTML = cats.map(c => {
+          const isSel = editSelectedCategory === c.id;
+          return `
+            <button type="button" onclick="selectEditCategory('${c.id}')"
+              class="py-1 px-2.5 rounded-xl border text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap ${isSel ? c.activeBg : c.stickerBg}">
+              ${renderCategoryIcon(c, 'text-xs')}
+              <span>${escapeHtml(c.label)}</span>
+            </button>
+          `;
+        }).join('');
+      }
 
-      payEl.className = editEntryType === 'expense'
-        ? 'grid grid-cols-3 sm:grid-cols-5 gap-1.5'
-        : 'grid grid-cols-4 gap-1.5';
-      payEl.innerHTML = pays.map(p => `
-        <button type="button" onclick="editPayment='${p.id}';renderEditPills()"
-          class="py-1.5 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap ${
-            editPayment === p.id ? p.activeClass : 'bg-[#FAF6F0] text-[#3E362E] border-[#E6DDD0]'
-          }">
-          <span>${p.emoji}</span><span>${p.label}</span>
-        </button>
-      `).join('');
+      if (payWrap) {
+        payWrap.innerHTML = pays.map(p => {
+          const isSel = editSelectedPayment === p.id;
+          return `
+            <button type="button" onclick="selectEditPayment('${p.id}')"
+              class="py-1.5 px-1.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap ${
+                isSel ? p.activeClass : 'bg-[#FAF6F0] text-[#3E362E] border-[#E6DDD0]'
+              }">
+              <span>${p.emoji}</span>
+              <span>${p.label}</span>
+            </button>
+          `;
+        }).join('');
+      }
 
       const deferWrap = document.getElementById('editDeferCycleWrapper');
       const recWrap = document.getElementById('editReconcileWrapper');
-      if (editEntryType === 'expense' && (editPayment === '玉山卡' || editPayment === '台新卡' || editPayment === '薪資扣除' || editPayment === '其他卡')) {
-        deferWrap.classList.remove('hidden');
-      } else {
-        deferWrap.classList.add('hidden');
+      const tripWrap = document.getElementById('editTripTagWrapper');
+      if (deferWrap) {
+        const canDefer = editEntryType === 'expense' && ['玉山卡', '台新卡', '其他卡', '薪資扣除'].includes(editSelectedPayment);
+        if (canDefer) deferWrap.classList.remove('hidden');
+        else deferWrap.classList.add('hidden');
       }
-      if (editEntryType === 'expense' && (editPayment === '玉山卡' || editPayment === '台新卡' || editPayment === '其他卡')) {
-        recWrap.classList.remove('hidden');
-      } else {
-        recWrap.classList.add('hidden');
+      if (recWrap) {
+        const isCard = editEntryType === 'expense' && ['玉山卡', '台新卡', '其他卡'].includes(editSelectedPayment);
+        if (isCard) recWrap.classList.remove('hidden');
+        else recWrap.classList.add('hidden');
+      }
+      if (tripWrap) {
+        const isTrip = editEntryType === 'expense' && editSelectedCategory === '出國';
+        if (isTrip) {
+          tripWrap.classList.remove('hidden');
+          const pillsWrap = document.getElementById('editRecentTripPills');
+          if (pillsWrap) {
+            const tags = getAllExistingTripTags();
+            pillsWrap.innerHTML = tags.slice(0, 5).map(t => `
+              <button type="button" onclick="applyEditTripTag('${escapeHtml(t)}')"
+                class="px-2 py-0.5 rounded-md bg-[#FFFDF9] border border-[#C6D5E1] text-[10px] font-bold text-[#3E362E]">
+                ✈️ ${escapeHtml(t)}
+              </button>
+            `).join('');
+          }
+          const subWrap = document.getElementById('editTripSubCategoryPills');
+          if (subWrap) {
+            subWrap.innerHTML = TRIP_SUB_CATEGORIES.map(sub => {
+              const isSel = editSelectedTripSubCategory === sub.id;
+              return `
+                <button type="button" onclick="selectEditTripSubCategory('${sub.id}')"
+                  class="py-0.5 px-2 rounded-lg border text-[10px] font-bold inline-flex items-center gap-1 whitespace-nowrap ${
+                    isSel ? 'bg-[#3E362E] text-[#FFFDF9] border-[#3E362E]' : 'bg-[#FFFDF9] text-[#3E362E] border-[#D6E0E8]'
+                  }">
+                  <span>${sub.emoji}</span>
+                  <span>${sub.label}</span>
+                </button>
+              `;
+            }).join('');
+          }
+        } else {
+          tripWrap.classList.add('hidden');
+        }
       }
     }
 
-    function saveEditedRecord(e) {
-      e.preventDefault();
+    function saveEditedRecord(event) {
+      event.preventDefault();
       const id = document.getElementById('editIdInput').value;
-      const rec = records.find(r => r.id === id);
-      if (!rec) return;
+      const idx = records.findIndex(r => r.id === id);
+      if (idx === -1) return;
 
-      rec.type = editEntryType;
-      rec.date = document.getElementById('editDateInput').value;
-      rec.amount = Number(document.getElementById('editAmountInput').value) || 0;
-      rec.category = editCategory;
-      rec.payment = editPayment;
-      rec.note = document.getElementById('editNoteInput').value.trim();
-      rec.deferNextCycle = editEntryType === 'expense' && (editPayment === '玉山卡' || editPayment === '台新卡' || editPayment === '薪資扣除' || editPayment === '其他卡')
-        ? document.getElementById('editDeferCycleInput').checked
-        : false;
-      rec.reconciled = editEntryType === 'expense' && (editPayment === '玉山卡' || editPayment === '台新卡' || editPayment === '其他卡')
-        ? document.getElementById('editReconcileInput').checked
-        : false;
-      const settledSel = document.getElementById('editSettledBookSelect');
-      if (settledSel) {
-        rec.settledBook = settledSel.value || '';
+      const dateVal = document.getElementById('editDateInput').value;
+      const amountVal = Number(document.getElementById('editAmountInput').value);
+      const noteVal = document.getElementById('editNoteInput').value.trim();
+      const deferVal = Boolean(document.getElementById('editDeferCycleInput')?.checked);
+      const recVal = Boolean(document.getElementById('editReconcileInput')?.checked);
+      const settledBookVal = document.getElementById('editSettledBookSelect')?.value || '';
+      const isTrip = editEntryType === 'expense' && editSelectedCategory === '出國';
+      const tripTagVal = isTrip ? (document.getElementById('editTripTagInput')?.value || '').trim() : '';
+      const tripSubVal = isTrip ? (editSelectedTripSubCategory || '其他') : '';
+
+      if (!dateVal || amountVal <= 0) {
+        showToast('請輸入正確的日期與金額', 'error');
+        return;
       }
+
+      if (tripTagVal) {
+        lastUsedTripTag = tripTagVal;
+      }
+
+      records[idx] = {
+        ...records[idx],
+        type: editEntryType,
+        date: dateVal,
+        category: editSelectedCategory,
+        payment: editSelectedPayment,
+        amount: amountVal,
+        note: noteVal,
+        deferNextCycle: deferVal,
+        reconciled: recVal,
+        settledBook: settledBookVal,
+        tripTag: tripTagVal,
+        tripSubCategory: tripSubVal
+      };
 
       records.sort((a, b) => b.date.localeCompare(a.date));
       saveRecords();
       closeEditModal();
       refreshAllViews();
-      showStampToast('修改已蓋章儲存', rec.type);
-    }
-
-    function confirmDeleteRecord(id) {
-      const rec = records.find(r => r.id === id);
-      if (!rec) return;
-      openConfirmModal(
-        '刪除這筆手帳紀錄？',
-        `確定要刪除「${rec.note || rec.category} ($${Number(rec.amount).toLocaleString()})」嗎？刪除後無法復原。`,
-        () => {
-          records = records.filter(r => r.id !== id);
-          saveRecords();
-          refreshAllViews();
-          showToast('已刪除該筆紀錄', 'info');
-        }
-      );
+      showStampToast('修改已儲存', editEntryType);
     }
 
     // ==========================================
-    // 8. CSV 匯出 / 匯入與資料管理
+    // 9. CSV 匯出 / 匯入與資料管理
     // ==========================================
     function exportToCSV() {
       if (records.length === 0) {
         showToast('目前帳本沒有資料可匯出唷！', 'error');
         return;
       }
-      const headers = ['類型', '日期', '分類', '支付方式', '金額', '備註', '順延下期', '已核對OK', '歸檔帳本'];
+
+      const headers = ['類型', '日期', '分類', '支付方式', '金額', '備註', '順延下期', '已核對OK', '歸檔帳本', '旅程標籤', '出國細項'];
       const rows = records.map(r => [
         (r.type || 'expense') === 'income' ? '收入' : '支出',
         r.date,
@@ -2746,7 +3032,9 @@
         `"${(r.note || '').replace(/"/g, '""')}"`,
         r.deferNextCycle ? '是' : '否',
         r.reconciled ? '是' : '否',
-        r.settledBook ? formatRocBookName(r.settledBook) : ''
+        r.settledBook ? formatRocBookName(r.settledBook) : '',
+        `"${(r.tripTag || '').replace(/"/g, '""')}"`,
+        `"${(r.tripSubCategory || '').replace(/"/g, '""')}"`
       ]);
 
       const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
@@ -2794,7 +3082,7 @@
     }
 
     function buildRecordSignature(r) {
-      return `${r.type || 'expense'}|${r.date}|${r.category}|${r.payment}|${Number(r.amount)}|${(r.note || '').trim()}|${r.settledBook || ''}`;
+      return `${r.type || 'expense'}|${r.date}|${r.category}|${r.payment}|${Number(r.amount)}|${(r.note || '').trim()}|${r.settledBook || ''}|${(r.tripTag || '').trim()}|${(r.tripSubCategory || '').trim()}`;
     }
 
     function handleFileImport(event) {
@@ -2827,6 +3115,8 @@
             const deferStr = cols[6] || '';
             const recStr = cols[7] || '';
             const settledBookRaw = cols[8] || '';
+            const tripTagStr = cols[9] || '';
+            const tripSubStr = cols[10] || '';
 
             if (!dateStr || amtNum <= 0) continue;
 
@@ -2840,7 +3130,9 @@
               note: noteStr,
               deferNextCycle: deferStr === '是',
               reconciled: recStr === '是',
-              settledBook: parseRocBookNameToKey(settledBookRaw)
+              settledBook: parseRocBookNameToKey(settledBookRaw),
+              tripTag: tripTagStr.trim(),
+              tripSubCategory: tripSubStr.trim()
             };
 
             const sig = buildRecordSignature(candidate);
