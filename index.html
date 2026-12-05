@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>溫蒂帳本 · Wendy's Cozy Ledger</title>
   <meta name="theme-color" content="#C88A55" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,11 +18,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      overscroll-behavior-x: none;
+    }
+
     body {
       font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #FAF6F0;
       color: #4A3B32;
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* 防止 iOS Safari 點擊輸入框或下拉選單時畫面自動放大跳動 */
+    input, select, textarea {
+      font-size: 16px !important;
     }
 
     /* 手帳橫線底紋與柔和陰影 */
