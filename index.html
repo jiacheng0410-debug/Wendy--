@@ -178,34 +178,31 @@
         <!-- 日期與帳本歸屬選擇 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#6F5846] mb-1.5">📅 消費 / 入帳日期（年/月/日）</label>
+            <label class="block text-xs font-semibold text-[#6F5846] mb-1.5">📅 消費／入帳日期</label>
             <div onclick="openNativeDatePicker('entryDate')"
-              class="relative w-full bg-[#FAF5EE] border border-[#EADCCB] hover:border-[#C88A55] rounded-2xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition">
-              <span id="entryDateYmdDisplay" class="text-sm font-bold text-[#4A3B32]">2026/12/05</span>
-              <span class="text-xs text-[#8C7360]">📆</span>
+              class="relative w-full bg-[#FAF5EE] border border-[#EADCCB] rounded-2xl px-3.5 py-2.5 text-sm font-bold text-[#4A3B32] flex items-center justify-between cursor-pointer">
+              <span id="entryDateYmdDisplay">2026/12/10</span>
+              <span class="text-xs text-[#9A8270]">選擇日期 ▾</span>
               <input id="entryDate" type="date" onchange="updateAutoMonthPreview()"
-                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
             </div>
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-[#6F5846] mb-1.5">📚 帳本歸屬（預設當月）</label>
-            <div class="flex items-center gap-1.5">
-              <input id="entryTargetMonth" type="month" onchange="onManualTargetMonthChange()"
-                class="w-full bg-[#FAF5EE] border border-[#EADCCB] rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#4A3B32] focus:outline-none focus:border-[#C88A55]" />
-              <button type="button" onclick="resetTargetMonthToCurrent()" title="重設為當月帳本"
-                class="px-3 py-2.5 rounded-2xl bg-[#F3EAE0] text-[#7D6655] hover:bg-[#E7D8C8] text-xs font-semibold whitespace-nowrap">
-                當月
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-semibold text-[#6F5846]">📚 歸屬帳本月份</label>
+              <button type="button" onclick="resetTargetMonthToCurrent()" class="text-[11px] font-semibold text-[#B57B4C] hover:underline">
+                重設當月
               </button>
             </div>
-            <!-- 快速切換帳本月份貼紙 -->
-            <div class="flex items-center gap-1.5 mt-1.5">
-              <button type="button" onclick="shiftTargetMonthInput(-1)"
-                class="sticker-btn flex-1 py-1 rounded-xl bg-[#FAF5EE] hover:bg-[#F3EAE0] border border-[#EADCCB] text-[11px] font-medium text-[#6F5846]">
-                ← 上一本帳本
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="shiftTargetMonthInput(-1)" class="px-2.5 py-2.5 rounded-2xl bg-[#FAF5EE] border border-[#EADCCB] text-xs font-bold text-[#6F5846] hover:bg-[#F3EAE0]">
+                -1
               </button>
-              <button type="button" onclick="shiftTargetMonthInput(1)"
-                class="sticker-btn flex-1 py-1 rounded-xl bg-[#FAF5EE] hover:bg-[#F3EAE0] border border-[#EADCCB] text-[11px] font-medium text-[#6F5846]">
-                下一本帳本 →
+              <input id="entryTargetMonth" type="month" onchange="onManualTargetMonthChange()"
+                class="flex-1 bg-[#FAF5EE] border border-[#EADCCB] rounded-2xl px-3 py-2 text-sm font-bold text-[#4A3B32] focus:outline-none focus:border-[#C88A55]" />
+              <button type="button" onclick="shiftTargetMonthInput(1)" class="px-2.5 py-2.5 rounded-2xl bg-[#FAF5EE] border border-[#EADCCB] text-xs font-bold text-[#6F5846] hover:bg-[#F3EAE0]">
+                +1
               </button>
             </div>
           </div>
@@ -214,24 +211,31 @@
         <!-- 付款方式 / 入帳方式 -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label id="methodSectionLabel" class="text-xs font-semibold text-[#6F5846]">💳 付款方式（依結帳日自動分帳）</label>
+            <label id="methodSectionLabel" class="text-xs font-semibold text-[#6F5846]">💳 付款方式</label>
           </div>
           <div id="methodButtonsContainer" class="flex flex-wrap gap-2"></div>
-          <p id="entryRuleHint" class="text-[11px] text-[#9A8270] mt-1.5">現金：每月 5 號～次月 4 號</p>
 
-          <!-- 收入選擇「信用卡」時的子卡片選擇（玉山卡 / 台新卡） -->
-          <div id="incomeCreditCardSubPanel" class="hidden mt-2.5 p-3 rounded-2xl bg-[#FAF4EC] border border-[#E6D4BE] space-y-2">
+          <!-- 選擇「信用卡」時的子卡片選擇（玉山卡 / 台新卡 / 國泰卡 / 中信卡） -->
+          <div id="creditCardSubPanel" class="hidden mt-2.5 p-3 rounded-2xl bg-[#FAF4EC] border border-[#E6D4BE] space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-[#6F5846]">💳 選擇入帳／退刷卡片（將併入該卡結算與結帳日）</span>
+              <span id="creditCardSubLabel" class="text-xs font-bold text-[#6F5846]">💳 選擇刷卡卡片</span>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" id="btnIncomeCardYushan" onclick="selectIncomeCreditCard('玉山卡')"
+              <button type="button" id="btnCardYushan" onclick="selectSubCreditCard('玉山卡')"
                 class="sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition bg-[#FFFDF9] text-[#5C4433] border-[#E5D5C3]">
-                🌿 玉山卡（29~28）
+                🌿 玉山卡
               </button>
-              <button type="button" id="btnIncomeCardTaishin" onclick="selectIncomeCreditCard('台新卡')"
+              <button type="button" id="btnCardTaishin" onclick="selectSubCreditCard('台新卡')"
                 class="sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition bg-[#FFFDF9] text-[#5C4433] border-[#E5D5C3]">
-                🍑 台新卡（8~7）
+                🍑 台新卡
+              </button>
+              <button type="button" id="btnCardCathay" onclick="selectSubCreditCard('國泰卡')"
+                class="sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition bg-[#FFFDF9] text-[#5C4433] border-[#E5D5C3]">
+                🌳 國泰卡
+              </button>
+              <button type="button" id="btnCardCtbc" onclick="selectSubCreditCard('中信卡')"
+                class="sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition bg-[#FFFDF9] text-[#5C4433] border-[#E5D5C3]">
+                💙 中信卡
               </button>
             </div>
           </div>
@@ -432,6 +436,8 @@
               <option value="薪資扣除">薪資扣除</option>
               <option value="玉山卡">玉山卡（含退刷）</option>
               <option value="台新卡">台新卡（含退刷）</option>
+              <option value="國泰卡">國泰卡（含退刷）</option>
+              <option value="中信卡">中信卡（含退刷）</option>
               <option value="其他">其他</option>
             </select>
           </div>
@@ -599,12 +605,14 @@
       <div>
         <label class="block text-xs font-semibold text-[#6F5846] mb-1">通路 / 入帳方式</label>
         <div id="editMethodContainer" class="flex flex-wrap gap-1.5"></div>
-        <!-- 編輯時收入選信用卡的子卡片選擇 -->
-        <div id="editIncomeCardSubPanel" class="hidden mt-2 p-2.5 rounded-2xl bg-[#FAF4EC] border border-[#E6D4BE] space-y-1.5">
-          <span class="block text-[11px] font-bold text-[#6F5846]">選擇入帳／退刷卡片：</span>
-          <div class="flex gap-2">
-            <button type="button" id="editBtnCardYushan" onclick="selectEditIncomeCard('玉山卡')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border">🌿 玉山卡</button>
-            <button type="button" id="editBtnCardTaishin" onclick="selectEditIncomeCard('台新卡')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border">🍑 台新卡</button>
+        <!-- 編輯時選信用卡的子卡片選擇 -->
+        <div id="editCardSubPanel" class="hidden mt-2 p-2.5 rounded-2xl bg-[#FAF4EC] border border-[#E6D4BE] space-y-1.5">
+          <span id="editCardSubLabel" class="block text-[11px] font-bold text-[#6F5846]">選擇卡片：</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="editBtnCardYushan" onclick="selectEditSubCard('玉山卡')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border">🌿 玉山卡</button>
+            <button type="button" id="editBtnCardTaishin" onclick="selectEditSubCard('台新卡')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border">🍑 台新卡</button>
+            <button type="button" id="editBtnCardCathay" onclick="selectEditSubCard('國泰卡')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border">🌳 國泰卡</button>
+            <button type="button" id="editBtnCardCtbc" onclick="selectEditSubCard('中信卡')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border">💙 中信卡</button>
           </div>
         </div>
       </div>
@@ -730,14 +738,14 @@
       RECORDS: 'wendy_ledger_records_v3',
       CATEGORIES: 'wendy_ledger_categories_v4',
       TRIPS: 'wendy_ledger_trips_v3',
-      NOTE_STICKERS: 'wendy_ledger_note_stickers_v1'
+      NOTE_STICKERS: 'wendy_ledger_note_stickers_v2'
     };
 
     const LEGACY_STORAGE_KEYS = {
       RECORDS: ['wendy_ledger_records_v2', 'wendy_ledger_records_v1', 'wendy_ledger_records', 'wendy_records'],
       CATEGORIES: [],
       TRIPS: ['wendy_ledger_trips_v2', 'wendy_ledger_trips_v1', 'wendy_ledger_trips', 'wendy_trips'],
-      NOTE_STICKERS: ['wendy_ledger_note_stickers', 'wendy_note_stickers']
+      NOTE_STICKERS: []
     };
 
     const DEFAULT_EXPENSE_CATEGORIES = [
@@ -774,26 +782,27 @@
     ];
 
     const DEFAULT_EXPENSE_NOTE_STICKERS = [
-      '早餐', '午餐', '晚餐', '飲料咖啡', '超市採買', '網路購物', '交通費'
+      '早餐', '午餐', '晚餐', '飲料'
     ];
 
     const DEFAULT_INCOME_NOTE_STICKERS = [
-      '月薪入帳', '年終/獎金', '刷卡回饋', '退貨退款', '保險理賠', '股息/投資收益'
+      '薪資', '回饋'
     ];
 
     const EXPENSE_METHODS = [
-      { id: '現金', label: '💵 現金', hint: '現金：每月 5 號～次月 4 號' },
-      { id: '薪資扣除', label: '💼 薪資扣除', hint: '薪資扣除：每月 5 號～次月 4 號' },
-      { id: '玉山卡', label: '🌿 玉山卡', hint: '玉山卡：每月 29 號～次月 28 號' },
-      { id: '台新卡', label: '🍑 台新卡', hint: '台新卡：每月 8 號～次月 7 號' },
-      { id: '其他', label: '✨ 其他', hint: '其他：每月 5 號～次月 4 號' }
+      { id: '現金', label: '💵 現金' },
+      { id: '薪資扣除', label: '💼 薪資扣除' },
+      { id: '信用卡', label: '💳 信用卡' },
+      { id: '其他', label: '✨ 其他' }
     ];
 
     const INCOME_METHODS = [
-      { id: '現金', label: '💵 現金', hint: '現金：每月 5 號～次月 4 號' },
-      { id: '信用卡', label: '💳 信用卡', hint: '信用卡退刷/回饋：依所選卡片結帳日歸帳' },
-      { id: '其他', label: '✨ 其他', hint: '其他：每月 5 號～次月 4 號' }
+      { id: '現金', label: '💵 現金' },
+      { id: '信用卡', label: '💳 信用卡' },
+      { id: '其他', label: '✨ 其他' }
     ];
+
+    const CREDIT_CARD_LIST = ['玉山卡', '台新卡', '國泰卡', '中信卡'];
 
     let records = [];
     let categories = { expense: [], income: [] };
@@ -804,7 +813,7 @@
     let activeMonth = '';
     let entryType = 'expense';
     let selectedMethod = '現金';
-    let selectedIncomeCard = '玉山卡';
+    let selectedSubCard = '玉山卡';
     let isManualTargetMonth = false;
     let selectedCategoryId = 'food';
     let selectedTravelSubCategory = '機票';
@@ -815,7 +824,7 @@
     let editingRecordId = null;
     let editType = 'expense';
     let editMethod = '現金';
-    let editIncomeCard = '玉山卡';
+    let editSubCard = '玉山卡';
     let editCategoryId = '';
     let editTravelSubCategory = '機票';
 
@@ -845,7 +854,7 @@
       const [y, m, d] = dateStr.split('-').map(Number);
 
       let effectiveChannel = method;
-      if (type === 'income' && method === '信用卡') {
+      if (method === '信用卡') {
         effectiveChannel = cardSubChannel || '玉山卡';
       }
 
@@ -1023,7 +1032,7 @@
       if (type === 'expense') {
         btnExp.className = 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-sm font-bold transition bg-[#C88A55] text-white shadow-xs';
         btnInc.className = 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-sm font-bold transition text-[#7D6655] hover:text-[#4A3B32]';
-        methodLabel.textContent = '💳 付款方式（依結帳日自動分帳）';
+        methodLabel.textContent = '💳 付款方式';
         selectedMethod = '現金';
         selectedCategoryId = categories.expense[0]?.id || 'food';
       } else {
@@ -1036,7 +1045,7 @@
 
       isManualTargetMonth = false;
       renderMethodButtons();
-      updateIncomeCreditCardSubPanel();
+      updateCreditCardSubPanel();
       renderCategoryButtons();
       renderNoteQuickStickers();
       updateTravelSubPanelVisibility();
@@ -1064,34 +1073,46 @@
     function selectMethod(methodId) {
       selectedMethod = methodId;
       renderMethodButtons();
-      updateIncomeCreditCardSubPanel();
+      updateCreditCardSubPanel();
       updateAutoMonthPreview();
     }
 
-    function updateIncomeCreditCardSubPanel() {
-      const subPanel = document.getElementById('incomeCreditCardSubPanel');
-      if (entryType === 'income' && selectedMethod === '信用卡') {
+    function updateCreditCardSubPanel() {
+      const subPanel = document.getElementById('creditCardSubPanel');
+      const subLabel = document.getElementById('creditCardSubLabel');
+      if (selectedMethod === '信用卡') {
         subPanel.classList.remove('hidden');
-        updateIncomeCardButtonsUI();
+        if (subLabel) {
+          subLabel.textContent = entryType === 'expense'
+            ? '💳 選擇刷卡卡片'
+            : '💳 選擇入帳／退刷卡片（將併入該卡結算）';
+        }
+        updateSubCardButtonsUI();
       } else {
         subPanel.classList.add('hidden');
       }
     }
 
-    function selectIncomeCreditCard(cardName) {
-      selectedIncomeCard = cardName;
-      updateIncomeCardButtonsUI();
+    function selectSubCreditCard(cardName) {
+      selectedSubCard = cardName;
+      updateSubCardButtonsUI();
       updateAutoMonthPreview();
     }
 
-    function updateIncomeCardButtonsUI() {
-      const btnYushan = document.getElementById('btnIncomeCardYushan');
-      const btnTaishin = document.getElementById('btnIncomeCardTaishin');
-      const activeCls = 'bg-[#6B8E78] text-white border-[#6B8E78] shadow-xs';
+    function updateSubCardButtonsUI() {
+      const btnYushan = document.getElementById('btnCardYushan');
+      const btnTaishin = document.getElementById('btnCardTaishin');
+      const btnCathay = document.getElementById('btnCardCathay');
+      const btnCtbc = document.getElementById('btnCardCtbc');
+      const activeCls = entryType === 'expense'
+        ? 'bg-[#C88A55] text-white border-[#C88A55] shadow-xs'
+        : 'bg-[#6B8E78] text-white border-[#6B8E78] shadow-xs';
       const normalCls = 'bg-[#FFFDF9] text-[#5C4433] border-[#E5D5C3] hover:bg-[#F3EAE0]';
 
-      btnYushan.className = `sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition ${selectedIncomeCard === '玉山卡' ? activeCls : normalCls}`;
-      btnTaishin.className = `sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition ${selectedIncomeCard === '台新卡' ? activeCls : normalCls}`;
+      btnYushan.className = `sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition ${selectedSubCard === '玉山卡' ? activeCls : normalCls}`;
+      btnTaishin.className = `sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition ${selectedSubCard === '台新卡' ? activeCls : normalCls}`;
+      btnCathay.className = `sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition ${selectedSubCard === '國泰卡' ? activeCls : normalCls}`;
+      btnCtbc.className = `sticker-btn px-3.5 py-2 rounded-2xl text-xs font-semibold border transition ${selectedSubCard === '中信卡' ? activeCls : normalCls}`;
     }
 
     function onManualTargetMonthChange() {
@@ -1127,16 +1148,6 @@
         const manualVal = document.getElementById('entryTargetMonth').value;
         document.getElementById('autoMonthPreviewBadge').textContent = `歸入 ${manualVal} 帳本`;
       }
-
-      const list = entryType === 'expense' ? EXPENSE_METHODS : INCOME_METHODS;
-      const found = list.find(m => m.id === selectedMethod);
-      let hintText = found ? found.hint : '';
-      if (entryType === 'income' && selectedMethod === '信用卡') {
-        hintText = selectedIncomeCard === '玉山卡'
-          ? '玉山卡：每月 29 號～次月 28 號（併入玉山卡結算）'
-          : '台新卡：每月 8 號～次月 7 號（併入台新卡結算）';
-      }
-      document.getElementById('entryRuleHint').textContent = hintText;
     }
 
     function resetTargetMonthToCurrent() {
@@ -1235,6 +1246,7 @@
         quickFields.classList.add('hidden');
       }
     }
+
     function renderTripSelectOptions(selectId, selectedTripId = '') {
       const select = document.getElementById(selectId);
       if (!select) return;
@@ -1312,7 +1324,7 @@
         date: dateVal,
         targetMonth: targetMonthVal,
         method: selectedMethod,
-        cardSubChannel: (entryType === 'income' && selectedMethod === '信用卡') ? selectedIncomeCard : '',
+        cardSubChannel: selectedMethod === '信用卡' ? selectedSubCard : '',
         categoryId: catObj.id,
         categoryName: catObj.name,
         categoryEmoji: catObj.emoji,
@@ -1340,6 +1352,12 @@
     }
 
     // ==================== 6. 帳單總覽與結算統計 ====================
+    function getEffectiveCardName(r) {
+      if (CREDIT_CARD_LIST.includes(r.method)) return r.method;
+      if (r.method === '信用卡' && CREDIT_CARD_LIST.includes(r.cardSubChannel)) return r.cardSubChannel;
+      return '';
+    }
+
     function calculateChannelStatsForMonth(monthStr) {
       const monthRecords = records.filter(r => r.targetMonth === monthStr);
       let totalExpense = 0;
@@ -1351,21 +1369,28 @@
       let yushanRefund = 0;
       let taishinSpend = 0;
       let taishinRefund = 0;
+      let cathaySpend = 0;
+      let cathayRefund = 0;
+      let ctbcSpend = 0;
+      let ctbcRefund = 0;
 
       monthRecords.forEach(r => {
+        const cardName = getEffectiveCardName(r);
         if (r.type === 'expense') {
           totalExpense += r.amount;
-          if (r.method === '現金') cashSpend += r.amount;
+          if (cardName === '玉山卡') yushanSpend += r.amount;
+          else if (cardName === '台新卡') taishinSpend += r.amount;
+          else if (cardName === '國泰卡') cathaySpend += r.amount;
+          else if (cardName === '中信卡') ctbcSpend += r.amount;
+          else if (r.method === '現金') cashSpend += r.amount;
           else if (r.method === '薪資扣除') payrollSpend += r.amount;
-          else if (r.method === '玉山卡') yushanSpend += r.amount;
-          else if (r.method === '台新卡') taishinSpend += r.amount;
           else otherSpend += r.amount;
         } else {
           totalIncome += r.amount;
-          if (r.method === '信用卡') {
-            if (r.cardSubChannel === '玉山卡') yushanRefund += r.amount;
-            else if (r.cardSubChannel === '台新卡') taishinRefund += r.amount;
-          }
+          if (cardName === '玉山卡') yushanRefund += r.amount;
+          else if (cardName === '台新卡') taishinRefund += r.amount;
+          else if (cardName === '國泰卡') cathayRefund += r.amount;
+          else if (cardName === '中信卡') ctbcRefund += r.amount;
         }
       });
 
@@ -1382,7 +1407,13 @@
         yushanNet: yushanSpend - yushanRefund,
         taishinSpend,
         taishinRefund,
-        taishinNet: taishinSpend - taishinRefund
+        taishinNet: taishinSpend - taishinRefund,
+        cathaySpend,
+        cathayRefund,
+        cathayNet: cathaySpend - cathayRefund,
+        ctbcSpend,
+        ctbcRefund,
+        ctbcNet: ctbcSpend - ctbcRefund
       };
     }
 
@@ -1458,7 +1489,6 @@
       const todayStr = getTodayDateString();
 
       if (spendBreakdownMode === 'daily') {
-        // 優先找「今天」在所有紀錄（或本期帳本）中的紀錄；若今天沒紀錄則取本期最新有紀錄的一天
         let targetDate = todayStr;
         let targetRecords = records.filter(r => r.date === todayStr && r.type === 'expense');
         let isToday = true;
@@ -1500,7 +1530,6 @@
           </div>
         `;
       } else {
-        // 計算指定日期所屬的週一～週日區間
         const getWeekRange = (dateStr) => {
           const [y, m, d] = dateStr.split('-').map(Number);
           const dateObj = new Date(y, m - 1, d);
@@ -1580,7 +1609,7 @@
         <div onclick="openOverviewBreakdownModal('channel', '玉山卡')"
           class="sticker-btn cursor-pointer p-3.5 rounded-2xl bg-[#F4F8F5] hover:bg-[#EAF2EC] border border-[#DCE8DF] space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#3D634D]">🌿 玉山卡 (29~28)</span>
+            <span class="text-xs font-bold text-[#3D634D]">🌿 玉山卡</span>
             <span class="text-[10px] px-2 py-0.5 rounded-lg bg-white/80 text-[#3D634D]">查看明細 ›</span>
           </div>
           <p class="text-lg font-bold text-[#2F4F3D]">$${formatNumber(stats.yushanNet)}</p>
@@ -1590,17 +1619,37 @@
         <div onclick="openOverviewBreakdownModal('channel', '台新卡')"
           class="sticker-btn cursor-pointer p-3.5 rounded-2xl bg-[#FDF5F3] hover:bg-[#F9EAE6] border border-[#F2DFDA] space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#9A4E3B]">🍑 台新卡 (8~7)</span>
+            <span class="text-xs font-bold text-[#9A4E3B]">🍑 台新卡</span>
             <span class="text-[10px] px-2 py-0.5 rounded-lg bg-white/80 text-[#9A4E3B]">查看明細 ›</span>
           </div>
           <p class="text-lg font-bold text-[#7D3C2C]">$${formatNumber(stats.taishinNet)}</p>
           <p class="text-[11px] text-[#9E6B5E]">刷 $${formatNumber(stats.taishinSpend)} · 退/回饋 -$${formatNumber(stats.taishinRefund)}</p>
         </div>
 
+        <div onclick="openOverviewBreakdownModal('channel', '國泰卡')"
+          class="sticker-btn cursor-pointer p-3.5 rounded-2xl bg-[#F3F8F4] hover:bg-[#E7F1E9] border border-[#D8E8DC] space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#386649]">🌳 國泰卡</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-lg bg-white/80 text-[#386649]">查看明細 ›</span>
+          </div>
+          <p class="text-lg font-bold text-[#2B5239]">$${formatNumber(stats.cathayNet)}</p>
+          <p class="text-[11px] text-[#5C826A]">刷 $${formatNumber(stats.cathaySpend)} · 退/回饋 -$${formatNumber(stats.cathayRefund)}</p>
+        </div>
+
+        <div onclick="openOverviewBreakdownModal('channel', '中信卡')"
+          class="sticker-btn cursor-pointer p-3.5 rounded-2xl bg-[#F2F6FA] hover:bg-[#E6EEF7] border border-[#D6E2F0] space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#375A7F]">💙 中信卡</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-lg bg-white/80 text-[#375A7F]">查看明細 ›</span>
+          </div>
+          <p class="text-lg font-bold text-[#2A4766]">$${formatNumber(stats.ctbcNet)}</p>
+          <p class="text-[11px] text-[#5B7A99]">刷 $${formatNumber(stats.ctbcSpend)} · 退/回饋 -$${formatNumber(stats.ctbcRefund)}</p>
+        </div>
+
         <div onclick="openOverviewBreakdownModal('channel', '現金')"
           class="sticker-btn cursor-pointer p-3.5 rounded-2xl bg-[#FAF5EE] hover:bg-[#F3EAE0] border border-[#EADCCB] space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#6F5846]">💵 現金 (5~4)</span>
+            <span class="text-xs font-bold text-[#6F5846]">💵 現金</span>
             <span class="text-[10px] text-[#9A8270]">明細 ›</span>
           </div>
           <p class="text-base font-bold text-[#4A3B32]">$${formatNumber(stats.cashSpend)}</p>
@@ -1609,7 +1658,7 @@
         <div onclick="openOverviewBreakdownModal('channel', '薪資扣除與其他')"
           class="sticker-btn cursor-pointer p-3.5 rounded-2xl bg-[#FAF5EE] hover:bg-[#F3EAE0] border border-[#EADCCB] space-y-1">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#6F5846]">💼 薪資扣除 & ✨ 其他 (5~4)</span>
+            <span class="text-xs font-bold text-[#6F5846]">💼 薪資扣除 & ✨ 其他</span>
             <span class="text-[10px] text-[#9A8270]">明細 ›</span>
           </div>
           <p class="text-base font-bold text-[#4A3B32]">$${formatNumber(stats.payrollSpend + stats.otherSpend)}</p>
@@ -1660,17 +1709,15 @@
       let subtitleText = '';
 
       if (filterKind === 'channel') {
-        if (filterValue === '玉山卡') {
-          matched = monthRecords.filter(r => r.method === '玉山卡' || (r.method === '信用卡' && r.cardSubChannel === '玉山卡'));
-          titleText = `🌿 玉山卡本期明細（${activeMonth}）`;
-        } else if (filterValue === '台新卡') {
-          matched = monthRecords.filter(r => r.method === '台新卡' || (r.method === '信用卡' && r.cardSubChannel === '台新卡'));
-          titleText = `🍑 台新卡本期明細（${activeMonth}）`;
+        if (CREDIT_CARD_LIST.includes(filterValue)) {
+          matched = monthRecords.filter(r => getEffectiveCardName(r) === filterValue);
+          const emojiMap = { '玉山卡': '🌿', '台新卡': '🍑', '國泰卡': '🌳', '中信卡': '💙' };
+          titleText = `${emojiMap[filterValue] || '💳'} ${filterValue}本期明細（${activeMonth}）`;
         } else if (filterValue === '現金') {
           matched = monthRecords.filter(r => r.type === 'expense' && r.method === '現金');
           titleText = `💵 現金支出明細（${activeMonth}）`;
         } else {
-          matched = monthRecords.filter(r => r.type === 'expense' && r.method !== '現金' && r.method !== '玉山卡' && r.method !== '台新卡');
+          matched = monthRecords.filter(r => r.type === 'expense' && r.method !== '現金' && !getEffectiveCardName(r));
           titleText = `💼 薪資扣除 & ✨ 其他明細（${activeMonth}）`;
         }
         const expSum = matched.filter(r => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
@@ -1940,8 +1987,13 @@
 
       editingRecordId = id;
       editType = rec.type;
-      editMethod = rec.method;
-      editIncomeCard = rec.cardSubChannel || '玉山卡';
+      if (CREDIT_CARD_LIST.includes(rec.method)) {
+        editMethod = '信用卡';
+        editSubCard = rec.method;
+      } else {
+        editMethod = rec.method;
+        editSubCard = rec.cardSubChannel || '玉山卡';
+      }
       editCategoryId = rec.categoryId;
       editTravelSubCategory = rec.travelSubCategory || '機票';
 
@@ -1995,11 +2047,21 @@
         `;
       }).join('');
 
-      const subPanel = document.getElementById('editIncomeCardSubPanel');
-      if (editType === 'income' && editMethod === '信用卡') {
+      const subPanel = document.getElementById('editCardSubPanel');
+      const subLabel = document.getElementById('editCardSubLabel');
+      if (editMethod === '信用卡') {
         subPanel.classList.remove('hidden');
-        document.getElementById('editBtnCardYushan').className = `px-3 py-1.5 rounded-xl text-xs font-semibold border ${editIncomeCard === '玉山卡' ? 'bg-[#6B8E78] text-white border-[#6B8E78]' : 'bg-[#FFFDF9] text-[#5C4433] border-[#E5D5C3]'}`;
-        document.getElementById('editBtnCardTaishin').className = `px-3 py-1.5 rounded-xl text-xs font-semibold border ${editIncomeCard === '台新卡' ? 'bg-[#6B8E78] text-white border-[#6B8E78]' : 'bg-[#FFFDF9] text-[#5C4433] border-[#E5D5C3]'}`;
+        if (subLabel) {
+          subLabel.textContent = editType === 'expense' ? '選擇刷卡卡片：' : '選擇入帳／退刷卡片：';
+        }
+        const activeCardCls = editType === 'expense'
+          ? 'bg-[#C88A55] text-white border-[#C88A55]'
+          : 'bg-[#6B8E78] text-white border-[#6B8E78]';
+        const normalCardCls = 'bg-[#FFFDF9] text-[#5C4433] border-[#E5D5C3]';
+        document.getElementById('editBtnCardYushan').className = `px-3 py-1.5 rounded-xl text-xs font-semibold border ${editSubCard === '玉山卡' ? activeCardCls : normalCardCls}`;
+        document.getElementById('editBtnCardTaishin').className = `px-3 py-1.5 rounded-xl text-xs font-semibold border ${editSubCard === '台新卡' ? activeCardCls : normalCardCls}`;
+        document.getElementById('editBtnCardCathay').className = `px-3 py-1.5 rounded-xl text-xs font-semibold border ${editSubCard === '國泰卡' ? activeCardCls : normalCardCls}`;
+        document.getElementById('editBtnCardCtbc').className = `px-3 py-1.5 rounded-xl text-xs font-semibold border ${editSubCard === '中信卡' ? activeCardCls : normalCardCls}`;
       } else {
         subPanel.classList.add('hidden');
       }
@@ -2030,6 +2092,7 @@
       } else {
         editTravelPanel.classList.add('hidden');
       }
+
       const editStickers = editType === 'expense' ? noteStickers.expense : noteStickers.income;
       document.getElementById('editNoteQuickStickersContainer').innerHTML = editStickers.map(text => `
         <button type="button" onclick="applyNoteSticker('${escapeHtml(text)}', 'editNote')"
@@ -2050,8 +2113,8 @@
       renderEditModalUI();
     }
 
-    function selectEditIncomeCard(card) {
-      editIncomeCard = card;
+    function selectEditSubCard(card) {
+      editSubCard = card;
       recalcEditTargetMonth();
       renderEditModalUI();
     }
@@ -2070,7 +2133,7 @@
 
     function recalcEditTargetMonth() {
       const dateVal = document.getElementById('editDate').value;
-      document.getElementById('editTargetMonth').value = calculateBillingMonth(dateVal, editType, editMethod, editIncomeCard);
+      document.getElementById('editTargetMonth').value = calculateBillingMonth(dateVal, editType, editMethod, editSubCard);
     }
 
     function saveEditedRecord() {
@@ -2094,7 +2157,7 @@
         date: document.getElementById('editDate').value,
         targetMonth: document.getElementById('editTargetMonth').value,
         method: editMethod,
-        cardSubChannel: (editType === 'income' && editMethod === '信用卡') ? editIncomeCard : '',
+        cardSubChannel: editMethod === '信用卡' ? editSubCard : '',
         categoryId: catObj.id,
         categoryName: catObj.name,
         categoryEmoji: catObj.emoji,
