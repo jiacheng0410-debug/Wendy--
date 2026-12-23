@@ -722,31 +722,31 @@
 
       <div class="space-y-2 bg-[#FAF5EE] p-3 rounded-2xl border border-[#EADCCB] overflow-hidden">
         <input id="newTripName" type="text" placeholder="旅程名稱（例：2026 東京賞楓自由行）" class="w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-3 py-2 text-sm" />
-        <div class="grid grid-cols-2 gap-2 w-full">
-          <div class="min-w-0">
+        <div class="grid grid-cols-2 gap-2 w-full min-w-0">
+          <div class="min-w-0 w-full overflow-hidden">
             <label class="block text-[10px] font-semibold text-[#8C7360] mb-1 px-0.5">出發日期</label>
             <div onclick="openNativeDatePicker('newTripStart')"
-              class="relative w-full min-w-0 overflow-hidden bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
+              class="relative w-full max-w-full min-w-0 overflow-hidden bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
               <span id="newTripStartDisplay" class="truncate text-[#9A8270]">選擇日期</span>
               <span class="text-[10px] text-[#9A8270] shrink-0 ml-1">▾</span>
               <input id="newTripStart" type="date" onchange="updateTripDateDisplays()"
-                class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+                class="absolute inset-0 opacity-0 w-full max-w-full h-full cursor-pointer" style="-webkit-appearance: none; appearance: none; min-width: 0;" />
             </div>
           </div>
-          <div class="min-w-0">
+          <div class="min-w-0 w-full overflow-hidden">
             <label class="block text-[10px] font-semibold text-[#8C7360] mb-1 px-0.5">回程日期</label>
             <div onclick="openNativeDatePicker('newTripEnd')"
-              class="relative w-full min-w-0 overflow-hidden bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
+              class="relative w-full max-w-full min-w-0 overflow-hidden bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
               <span id="newTripEndDisplay" class="truncate text-[#9A8270]">選擇日期</span>
               <span class="text-[10px] text-[#9A8270] shrink-0 ml-1">▾</span>
               <input id="newTripEnd" type="date" onchange="updateTripDateDisplays()"
-                class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+                class="absolute inset-0 opacity-0 w-full max-w-full h-full cursor-pointer" style="-webkit-appearance: none; appearance: none; min-width: 0;" />
             </div>
           </div>
         </div>
         <div class="flex gap-2">
-          <button id="btnSaveTrip" onclick="saveTripFromManager()" class="flex-1 py-2 rounded-xl bg-[#C88A55] text-white text-xs font-bold">＋ 建立旅程專案</button>
-          <button id="btnCancelEditTrip" onclick="cancelEditTrip()" class="hidden px-3 py-2 rounded-xl bg-[#F3EAE0] text-[#6F5846] text-xs font-bold">取消</button>
+          <button type="button" id="btnSaveTrip" onclick="saveTripFromManager()" class="flex-1 py-2 rounded-xl bg-[#C88A55] hover:bg-[#B87A45] text-white text-xs font-bold cursor-pointer relative z-10">＋ 建立旅程專案</button>
+          <button type="button" id="btnCancelEditTrip" onclick="cancelEditTrip()" class="hidden px-3 py-2 rounded-xl bg-[#F3EAE0] hover:bg-[#E7D8C8] text-[#6F5846] text-xs font-bold cursor-pointer relative z-10">取消</button>
         </div>
       </div>
 
@@ -2579,6 +2579,51 @@
 
     function addNewTrip() {
       saveTripFromManager();
+    }
+
+    function saveTripFromManager() {
+      const name = (document.getElementById('newTripName')?.value || '').trim();
+      const startDate = document.getElementById('newTripStart')?.value || '';
+      const endDate = document.getElementById('newTripEnd')?.value || '';
+      if (!name) {
+        showToast('請輸入旅程名稱唷！', '✈️');
+        return;
+      }
+
+      if (editingTripId) {
+        const idx = trips.findIndex(t => t.id === editingTripId);
+        if (idx !== -1) {
+          trips[idx] = {
+            ...trips[idx],
+            name,
+            startDate,
+            endDate,
+            dateLabel: startDate || trips[idx].dateLabel || ''
+          };
+        }
+        saveTrips();
+        cancelEditTrip();
+        renderTripManagerList();
+        renderTripSelectOptions('entryTripSelect');
+        refreshCurrentView();
+        showToast('已更新旅程專案', '✅');
+      } else {
+        const newTrip = {
+          id: 'trip_' + Date.now(),
+          name,
+          dateLabel: startDate,
+          countryLabel: name,
+          startDate,
+          endDate
+        };
+        trips.unshift(newTrip);
+        saveTrips();
+        cancelEditTrip();
+        renderTripManagerList();
+        renderTripSelectOptions('entryTripSelect');
+        refreshCurrentView();
+        showToast(`已建立旅程「${name}」`, '✈️');
+      }
     }
 
     function deleteTrip(tripId) {
