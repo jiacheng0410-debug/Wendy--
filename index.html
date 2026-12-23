@@ -720,23 +720,23 @@
         <button onclick="closeTripManagerModal()" class="p-1.5 rounded-xl bg-[#F3EAE0] text-[#7D6655] shrink-0">✕</button>
       </div>
 
-      <div class="space-y-2 bg-[#FAF5EE] p-3 rounded-2xl border border-[#EADCCB]">
+      <div class="space-y-2 bg-[#FAF5EE] p-3 rounded-2xl border border-[#EADCCB] overflow-hidden">
         <input id="newTripName" type="text" placeholder="旅程名稱（例：2026 東京賞楓自由行）" class="w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-3 py-2 text-sm" />
-        <div class="grid grid-cols-2 gap-2">
-          <div>
+        <div class="grid grid-cols-2 gap-2 w-full">
+          <div class="min-w-0">
             <label class="block text-[10px] font-semibold text-[#8C7360] mb-1 px-0.5">出發日期</label>
             <div onclick="openNativeDatePicker('newTripStart')"
-              class="relative w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
+              class="relative w-full min-w-0 overflow-hidden bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
               <span id="newTripStartDisplay" class="truncate text-[#9A8270]">選擇日期</span>
               <span class="text-[10px] text-[#9A8270] shrink-0 ml-1">▾</span>
               <input id="newTripStart" type="date" onchange="updateTripDateDisplays()"
                 class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
             </div>
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-[10px] font-semibold text-[#8C7360] mb-1 px-0.5">回程日期</label>
             <div onclick="openNativeDatePicker('newTripEnd')"
-              class="relative w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
+              class="relative w-full min-w-0 overflow-hidden bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
               <span id="newTripEndDisplay" class="truncate text-[#9A8270]">選擇日期</span>
               <span class="text-[10px] text-[#9A8270] shrink-0 ml-1">▾</span>
               <input id="newTripEnd" type="date" onchange="updateTripDateDisplays()"
