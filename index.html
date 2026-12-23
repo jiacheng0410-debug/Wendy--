@@ -723,8 +723,26 @@
       <div class="space-y-2 bg-[#FAF5EE] p-3 rounded-2xl border border-[#EADCCB]">
         <input id="newTripName" type="text" placeholder="旅程名稱（例：2026 東京賞楓自由行）" class="w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-3 py-2 text-sm" />
         <div class="grid grid-cols-2 gap-2">
-          <input id="newTripStart" type="date" class="w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-1.5 text-xs" />
-          <input id="newTripEnd" type="date" class="w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-1.5 text-xs" />
+          <div>
+            <label class="block text-[10px] font-semibold text-[#8C7360] mb-1 px-0.5">出發日期</label>
+            <div onclick="openNativeDatePicker('newTripStart')"
+              class="relative w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
+              <span id="newTripStartDisplay" class="truncate text-[#9A8270]">選擇日期</span>
+              <span class="text-[10px] text-[#9A8270] shrink-0 ml-1">▾</span>
+              <input id="newTripStart" type="date" onchange="updateTripDateDisplays()"
+                class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-[#8C7360] mb-1 px-0.5">回程日期</label>
+            <div onclick="openNativeDatePicker('newTripEnd')"
+              class="relative w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-2 text-xs font-medium text-[#4A3B32] flex items-center justify-between cursor-pointer">
+              <span id="newTripEndDisplay" class="truncate text-[#9A8270]">選擇日期</span>
+              <span class="text-[10px] text-[#9A8270] shrink-0 ml-1">▾</span>
+              <input id="newTripEnd" type="date" onchange="updateTripDateDisplays()"
+                class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+            </div>
+          </div>
         </div>
         <div class="flex gap-2">
           <button id="btnSaveTrip" onclick="saveTripFromManager()" class="flex-1 py-2 rounded-xl bg-[#C88A55] text-white text-xs font-bold">＋ 建立旅程專案</button>
@@ -2524,6 +2542,7 @@
       document.getElementById('newTripName').value = t.name || '';
       document.getElementById('newTripStart').value = t.startDate || '';
       document.getElementById('newTripEnd').value = t.endDate || '';
+      updateTripDateDisplays();
       document.getElementById('btnSaveTrip').textContent = '💾 儲存旅程修改';
       document.getElementById('btnCancelEditTrip').classList.remove('hidden');
     }
@@ -2538,39 +2557,23 @@
       if (nameEl) nameEl.value = '';
       if (startEl) startEl.value = '';
       if (endEl) endEl.value = '';
+      updateTripDateDisplays();
       if (saveBtn) saveBtn.textContent = '＋ 建立旅程專案';
       if (cancelBtn) cancelBtn.classList.add('hidden');
     }
 
-    function saveTripFromManager() {
-      const name = document.getElementById('newTripName').value.trim();
-      if (!name) return;
-      const startDate = document.getElementById('newTripStart').value;
-      const endDate = document.getElementById('newTripEnd').value;
-
-      if (editingTripId) {
-        const idx = trips.findIndex(t => t.id === editingTripId);
-        if (idx !== -1) {
-          trips[idx] = { ...trips[idx], name, startDate, endDate };
-        }
-        saveTrips();
-        cancelEditTrip();
-        renderTripManagerList();
-        renderTripSelectOptions('entryTripSelect');
-        refreshCurrentView();
-        showToast(`已更新旅程「${name}」`, '✅');
-      } else {
-        trips.unshift({
-          id: 'trip_' + Date.now(),
-          name,
-          startDate,
-          endDate
-        });
-        saveTrips();
-        cancelEditTrip();
-        renderTripManagerList();
-        renderTripSelectOptions('entryTripSelect');
-        showToast(`已建立旅程「${name}」`, '✈️');
+    function updateTripDateDisplays() {
+      const startVal = document.getElementById('newTripStart')?.value || '';
+      const endVal = document.getElementById('newTripEnd')?.value || '';
+      const startEl = document.getElementById('newTripStartDisplay');
+      const endEl = document.getElementById('newTripEndDisplay');
+      if (startEl) {
+        startEl.textContent = startVal ? formatFullDateZh(startVal) : '選擇日期';
+        startEl.className = `truncate ${startVal ? 'text-[#4A3B32] font-bold' : 'text-[#9A8270]'}`;
+      }
+      if (endEl) {
+        endEl.textContent = endVal ? formatFullDateZh(endVal) : '選擇日期';
+        endEl.className = `truncate ${endVal ? 'text-[#4A3B32] font-bold' : 'text-[#9A8270]'}`;
       }
     }
 
