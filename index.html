@@ -677,16 +677,16 @@
 
   <!-- ==================== 彈窗 2：管理自訂分類 ==================== -->
   <div id="categoryManagerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A3B32]/40 backdrop-blur-xs p-4">
-    <div class="bg-[#FFFDF9] border border-[#EADCCB] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-[#FFFDF9] border border-[#EADCCB] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-[#4A3B32]">🏷️ 管理自訂分類貼紙</h3>
-        <button onclick="closeCategoryManagerModal()" class="p-1.5 rounded-xl bg-[#F3EAE0] text-[#7D6655]">✕</button>
+        <button onclick="closeCategoryManagerModal()" class="p-1.5 rounded-xl bg-[#F3EAE0] text-[#7D6655] shrink-0">✕</button>
       </div>
 
-      <div class="flex gap-2">
-        <input id="newCategoryEmoji" type="text" maxlength="4" placeholder="🧸" class="w-14 text-center bg-[#FAF5EE] border border-[#EADCCB] rounded-xl py-2 text-base" />
-        <input id="newCategoryName" type="text" placeholder="輸入新分類名稱..." class="flex-1 bg-[#FAF5EE] border border-[#EADCCB] rounded-xl px-3 py-2 text-sm" />
-        <button onclick="addCustomCategory()" class="px-4 py-2 rounded-xl bg-[#C88A55] text-white text-xs font-bold">新增</button>
+      <div class="flex items-center gap-2 w-full">
+        <input id="newCategoryEmoji" type="text" maxlength="4" placeholder="🧸" class="w-12 shrink-0 text-center bg-[#FAF5EE] border border-[#EADCCB] rounded-xl py-2 text-base" />
+        <input id="newCategoryName" type="text" placeholder="輸入新分類名稱..." class="flex-1 min-w-0 bg-[#FAF5EE] border border-[#EADCCB] rounded-xl px-3 py-2 text-sm" />
+        <button onclick="addCustomCategory()" class="px-3.5 py-2 shrink-0 rounded-xl bg-[#C88A55] text-white text-xs font-bold whitespace-nowrap">新增</button>
       </div>
 
       <div id="customCategoryList" class="max-h-60 overflow-y-auto space-y-1.5"></div>
@@ -695,17 +695,17 @@
 
   <!-- ==================== 彈窗 3：管理自訂快填貼紙 ==================== -->
   <div id="noteStickerManagerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A3B32]/40 backdrop-blur-xs p-4">
-    <div class="bg-[#FFFDF9] border border-[#EADCCB] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-[#FFFDF9] border border-[#EADCCB] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-[#4A3B32]">📝 管理手帳備註快填貼紙</h3>
-        <button onclick="closeNoteStickerManagerModal()" class="p-1.5 rounded-xl bg-[#F3EAE0] text-[#7D6655]">✕</button>
+        <button onclick="closeNoteStickerManagerModal()" class="p-1.5 rounded-xl bg-[#F3EAE0] text-[#7D6655] shrink-0">✕</button>
       </div>
 
       <p class="text-xs text-[#8C7360]">新增常用的備註詞彙，記帳時點一下就能自動填入備註欄！</p>
 
-      <div class="flex gap-2">
-        <input id="newNoteStickerText" type="text" placeholder="例如：早餐、拿鐵、高鐵票..." class="flex-1 bg-[#FAF5EE] border border-[#EADCCB] rounded-xl px-3 py-2 text-sm" />
-        <button onclick="addCustomNoteSticker()" class="px-4 py-2 rounded-xl bg-[#C88A55] text-white text-xs font-bold">新增</button>
+      <div class="flex items-center gap-2 w-full">
+        <input id="newNoteStickerText" type="text" placeholder="例如：早餐、拿鐵、高鐵票..." class="flex-1 min-w-0 bg-[#FAF5EE] border border-[#EADCCB] rounded-xl px-3 py-2 text-sm" />
+        <button onclick="addCustomNoteSticker()" class="px-3.5 py-2 shrink-0 rounded-xl bg-[#C88A55] text-white text-xs font-bold whitespace-nowrap">新增</button>
       </div>
 
       <div id="customNoteStickerList" class="max-h-60 overflow-y-auto flex flex-wrap gap-2"></div>
@@ -714,19 +714,22 @@
 
   <!-- ==================== 彈窗 4：管理出國旅程 ==================== -->
   <div id="tripManagerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#4A3B32]/40 backdrop-blur-xs p-4">
-    <div class="bg-[#FFFDF9] border border-[#EADCCB] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-[#FFFDF9] border border-[#EADCCB] rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl overflow-hidden">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-[#4A3B32]">✈️ 出國旅行專案管理</h3>
-        <button onclick="closeTripManagerModal()" class="p-1.5 rounded-xl bg-[#F3EAE0] text-[#7D6655]">✕</button>
+        <button onclick="closeTripManagerModal()" class="p-1.5 rounded-xl bg-[#F3EAE0] text-[#7D6655] shrink-0">✕</button>
       </div>
 
       <div class="space-y-2 bg-[#FAF5EE] p-3 rounded-2xl border border-[#EADCCB]">
-        <input id="newTripName" type="text" placeholder="旅程名稱（例：2026 東京賞楓自由行）" class="w-full bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-3 py-2 text-sm" />
+        <input id="newTripName" type="text" placeholder="旅程名稱（例：2026 東京賞楓自由行）" class="w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-3 py-2 text-sm" />
         <div class="grid grid-cols-2 gap-2">
-          <input id="newTripStart" type="date" class="bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-1.5 text-xs" />
-          <input id="newTripEnd" type="date" class="bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-1.5 text-xs" />
+          <input id="newTripStart" type="date" class="w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-1.5 text-xs" />
+          <input id="newTripEnd" type="date" class="w-full min-w-0 bg-[#FFFDF9] border border-[#E5D5C3] rounded-xl px-2.5 py-1.5 text-xs" />
         </div>
-        <button onclick="addNewTrip()" class="w-full py-2 rounded-xl bg-[#C88A55] text-white text-xs font-bold">＋ 建立旅程專案</button>
+        <div class="flex gap-2">
+          <button id="btnSaveTrip" onclick="saveTripFromManager()" class="flex-1 py-2 rounded-xl bg-[#C88A55] text-white text-xs font-bold">＋ 建立旅程專案</button>
+          <button id="btnCancelEditTrip" onclick="cancelEditTrip()" class="hidden px-3 py-2 rounded-xl bg-[#F3EAE0] text-[#6F5846] text-xs font-bold">取消</button>
+        </div>
       </div>
 
       <div id="tripManagerList" class="max-h-56 overflow-y-auto space-y-2"></div>
@@ -827,6 +830,7 @@
 
     const INCOME_METHODS = [
       { id: '現金', label: '💵 現金' },
+      { id: '薪資扣除', label: '💼 薪資扣除' },
       { id: '信用卡', label: '💳 信用卡' },
       { id: '其他', label: '✨ 其他' }
     ];
@@ -857,7 +861,8 @@
     let editSubCard = '玉山卡';
     let editCategoryId = '';
     let editTravelSubCategory = '機票';
-
+    let editingTripId = null;
+    let currentOverviewFilter = null;
     // ==================== 2. 日期與結帳日歸帳計算 ====================
     function getTodayDateString() {
       const now = new Date();
@@ -927,10 +932,17 @@
           categories = JSON.parse(rawCats);
           if (!Array.isArray(categories.expense)) categories.expense = [...DEFAULT_EXPENSE_CATEGORIES];
           if (!Array.isArray(categories.income)) categories.income = [...DEFAULT_INCOME_CATEGORIES];
+          let catUpdated = false;
+          if (!categories.expense.some(c => c.id === 'transport' || (c.name || '').includes('交通'))) {
+            const insertIdx = Math.min(1, categories.expense.length);
+            categories.expense.splice(insertIdx, 0, { id: 'transport', emoji: '🚇', name: '交通' });
+            catUpdated = true;
+          }
           if (!categories.expense.some(c => (c.name || '').includes('代墊'))) {
             categories.expense.push({ id: 'advance', emoji: '🤝', name: '代墊款' });
-            saveCategories();
-          } else if (!localStorage.getItem(STORAGE_KEYS.CATEGORIES)) {
+            catUpdated = true;
+          }
+          if (catUpdated || !localStorage.getItem(STORAGE_KEYS.CATEGORIES)) {
             saveCategories();
           }
         } else {
@@ -1857,6 +1869,25 @@
     }
 
     function openOverviewBreakdownModal(filterKind, filterValue) {
+      currentOverviewFilter = { filterKind, filterValue };
+      renderOverviewBreakdownModal();
+      const modal = document.getElementById('overviewBreakdownModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function toggleRecordChecked(recordId, event) {
+      if (event) event.stopPropagation();
+      const rec = records.find(r => r.id === recordId);
+      if (!rec) return;
+      rec.isChecked = !rec.isChecked;
+      saveRecords();
+      renderOverviewBreakdownModal();
+    }
+
+    function renderOverviewBreakdownModal() {
+      if (!currentOverviewFilter) return;
+      const { filterKind, filterValue } = currentOverviewFilter;
       const monthRecords = records.filter(r => r.targetMonth === activeMonth);
       let matched = [];
       let titleText = '';
@@ -1894,6 +1925,11 @@
 
       matched.sort((a, b) => b.date.localeCompare(a.date));
 
+      const checkedCount = matched.filter(r => r.isChecked).length;
+      if (matched.length > 0) {
+        subtitleText += ` · 已核對 ${checkedCount}/${matched.length} 筆`;
+      }
+
       document.getElementById('overviewModalTitle').textContent = titleText;
       document.getElementById('overviewModalSubtitle').textContent = subtitleText;
 
@@ -1904,16 +1940,19 @@
         listContainer.innerHTML = matched.map(item => `
           <div class="space-y-1">
             <div class="text-[10px] font-semibold text-[#9A8270] px-1">📅 ${formatFullDateZh(item.date)}</div>
-            <div onclick="closeOverviewBreakdownModal(); openEditRecordModal('${item.id}')" class="cursor-pointer">
-              ${renderRecordItemHTML(item)}
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleRecordChecked('${item.id}', event)"
+                aria-label="標記核對"
+                class="shrink-0 w-7 h-7 rounded-xl border-2 flex items-center justify-center text-xs font-bold transition ${item.isChecked ? 'bg-[#6B8E78] border-[#6B8E78] text-white' : 'bg-[#FFFDF9] border-[#D5C3AE] text-transparent hover:border-[#C88A55]'}">
+                ✓
+              </button>
+              <div onclick="closeOverviewBreakdownModal(); openEditRecordModal('${item.id}')" class="flex-1 min-w-0 cursor-pointer transition ${item.isChecked ? 'opacity-60' : ''}">
+                ${renderRecordItemHTML(item)}
+              </div>
             </div>
           </div>
         `).join('');
       }
-
-      const modal = document.getElementById('overviewBreakdownModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
     }
 
     function closeOverviewBreakdownModal() {
@@ -2444,6 +2483,7 @@
     }
 
     function openTripManagerModal() {
+      cancelEditTrip();
       renderTripManagerList();
       const modal = document.getElementById('tripManagerModal');
       modal.classList.remove('hidden');
@@ -2451,6 +2491,7 @@
     }
 
     function closeTripManagerModal() {
+      cancelEditTrip();
       const modal = document.getElementById('tripManagerModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
@@ -2463,38 +2504,82 @@
         return;
       }
       container.innerHTML = trips.map(t => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#FAF5EE] border border-[#EADCCB] text-xs">
-          <div>
-            <p class="font-bold text-[#4A3B32]">✈️ ${escapeHtml(t.name)}</p>
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF5EE] border border-[#EADCCB] text-xs">
+          <div class="min-w-0">
+            <p class="font-bold text-[#4A3B32] truncate">✈️ ${escapeHtml(t.name)}</p>
             <p class="text-[10px] text-[#9A8270]">${t.startDate || ''} ~ ${t.endDate || ''}</p>
           </div>
-          <button onclick="deleteTrip('${t.id}')" class="text-[#B85D43] font-semibold">刪除</button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="startEditTrip('${t.id}')" class="text-[#C88A55] font-semibold">編輯</button>
+            <button onclick="deleteTrip('${t.id}')" class="text-[#B85D43] font-semibold">刪除</button>
+          </div>
         </div>
       `).join('');
     }
 
-    function addNewTrip() {
+    function startEditTrip(tripId) {
+      const t = trips.find(x => x.id === tripId);
+      if (!t) return;
+      editingTripId = tripId;
+      document.getElementById('newTripName').value = t.name || '';
+      document.getElementById('newTripStart').value = t.startDate || '';
+      document.getElementById('newTripEnd').value = t.endDate || '';
+      document.getElementById('btnSaveTrip').textContent = '💾 儲存旅程修改';
+      document.getElementById('btnCancelEditTrip').classList.remove('hidden');
+    }
+
+    function cancelEditTrip() {
+      editingTripId = null;
+      const nameEl = document.getElementById('newTripName');
+      const startEl = document.getElementById('newTripStart');
+      const endEl = document.getElementById('newTripEnd');
+      const saveBtn = document.getElementById('btnSaveTrip');
+      const cancelBtn = document.getElementById('btnCancelEditTrip');
+      if (nameEl) nameEl.value = '';
+      if (startEl) startEl.value = '';
+      if (endEl) endEl.value = '';
+      if (saveBtn) saveBtn.textContent = '＋ 建立旅程專案';
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+    }
+
+    function saveTripFromManager() {
       const name = document.getElementById('newTripName').value.trim();
       if (!name) return;
       const startDate = document.getElementById('newTripStart').value;
       const endDate = document.getElementById('newTripEnd').value;
 
-      trips.unshift({
-        id: 'trip_' + Date.now(),
-        name,
-        startDate,
-        endDate
-      });
-      saveTrips();
-      document.getElementById('newTripName').value = '';
-      document.getElementById('newTripStart').value = '';
-      document.getElementById('newTripEnd').value = '';
-      renderTripManagerList();
-      renderTripSelectOptions('entryTripSelect');
-      showToast(`已建立旅程「${name}」`, '✈️');
+      if (editingTripId) {
+        const idx = trips.findIndex(t => t.id === editingTripId);
+        if (idx !== -1) {
+          trips[idx] = { ...trips[idx], name, startDate, endDate };
+        }
+        saveTrips();
+        cancelEditTrip();
+        renderTripManagerList();
+        renderTripSelectOptions('entryTripSelect');
+        refreshCurrentView();
+        showToast(`已更新旅程「${name}」`, '✅');
+      } else {
+        trips.unshift({
+          id: 'trip_' + Date.now(),
+          name,
+          startDate,
+          endDate
+        });
+        saveTrips();
+        cancelEditTrip();
+        renderTripManagerList();
+        renderTripSelectOptions('entryTripSelect');
+        showToast(`已建立旅程「${name}」`, '✈️');
+      }
+    }
+
+    function addNewTrip() {
+      saveTripFromManager();
     }
 
     function deleteTrip(tripId) {
+      if (editingTripId === tripId) cancelEditTrip();
       trips = trips.filter(t => t.id !== tripId);
       saveTrips();
       renderTripManagerList();
